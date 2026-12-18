@@ -4,7 +4,7 @@ Un petit cours **synthétique** (suites réelles : un polycopié, un TD, des
 transparents), public, qui sert de **mise en situation réelle** à la chaîne
 d'outils des cours `ocourses` :
 
-- [`ocots-latex-template`](https://github.com/ocourses/ocots-latex-template)
+- [`latex-template`](https://github.com/ocots/latex-template)
   (sous-module `template/`) ;
 - [`ocots-conventions`](https://github.com/ocourses/ocots-conventions)
   (sous-module `conventions/`) et son vérificateur
