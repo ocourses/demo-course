@@ -8,7 +8,7 @@ d'outils des cours `ocourses` :
   (sous-module `template/`) ;
 - [`ocourses/conventions`](https://github.com/ocourses/conventions)
   (sous-module `conventions/`) et son vérificateur
-  [`ocots-lint`](https://github.com/ocourses/ocots-lint) ;
+  [`ocots-lint`](https://github.com/ocourses/lint) ;
 - la file d'agents [`ocourses/agents`](https://github.com/ocourses/agents).
 
 Le texte contient **volontairement** des écarts aux conventions. Chaque
