@@ -2,7 +2,7 @@ name: Agent — correction conventions
 
 # Corrige une issue `conventions-style` (verdict déjà confirmé par
 # conventions-reviewer, jamais la sortie brute du détecteur) : applique le
-# remède documenté par ocots-conventions pour chaque point confirmé, et rien
+# remède documenté par ocourses/conventions pour chaque point confirmé, et rien
 # d'autre. Un run = une issue + une branche + une PR Draft dédiées.
 
 on:
@@ -41,7 +41,7 @@ jobs:
         conventions-fixer : relis l'issue (verdicts déjà rendus par
         conventions-reviewer, pas la sortie brute du détecteur ; lignes
         retrouvées par l'empreinte de son bloc JSON), applique le
-        remède documenté par ocots-conventions pour chaque règle citée,
+        remède documenté par ocourses/conventions pour chaque règle citée,
         uniquement sur les points confirmés — rien d'autre dans le fichier.
         Un remède qui demande un choix d'auteur (ex. C2 entre deux formes
         réellement équivalentes) : ne tranche pas, laisse la ligne en l'état
