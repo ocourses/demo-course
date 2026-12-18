@@ -6,7 +6,7 @@ d'outils des cours `ocourses` :
 
 - [`latex-template`](https://github.com/ocots/latex-template)
   (sous-module `template/`) ;
-- [`ocots-conventions`](https://github.com/ocourses/ocots-conventions)
+- [`ocourses/conventions`](https://github.com/ocourses/conventions)
   (sous-module `conventions/`) et son vérificateur
   [`ocots-lint`](https://github.com/ocourses/ocots-lint) ;
 - la file d'agents [`ocourses/agents`](https://github.com/ocourses/agents).
@@ -23,7 +23,7 @@ Rien ici n'est un support d'enseignement : ne pas s'en servir comme tel.
 ## Compiler
 
 ```bash
-git clone --recurse-submodules https://github.com/ocourses/ocots-demo
+git clone --recurse-submodules https://github.com/ocourses/demo-course
 cd ocots-demo/poly && latexmk -pdf main.tex            # idem td/td1, slides/chapitre1
 ```
 
