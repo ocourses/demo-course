@@ -2,7 +2,7 @@
 
 Comment refaire sur votre machine ce que ce travail affirme : ses preuves en Lean, ses calculs. `./reproduce` ne fait que lancer les commandes ci-dessous : on peut faire la même chose à la main. Chaque bloc de commandes part de la racine du dépôt.
 
-**Version 0.1.1**
+**Version 0.1.2**
 
 ## Tout d'un coup
 
