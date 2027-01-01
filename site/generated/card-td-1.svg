@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" fill="none" stroke-linecap="round">
+<!-- La suite (-1)^n, n = 0..11, et ses deux sous-suites : les termes pairs (disques bleus)
+     valent 1, les impairs (carrés orange) -1 ; leurs limites en pointillé. -->
+<path d="M22 152 V8 M22 80.0 H306" stroke="#1b1b1f" stroke-width="1.2"/>
+<path d="M22 32.6 H306" stroke="#008ff5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M22 127.4 H306" stroke="#dc7a18" stroke-width="1.5" stroke-dasharray="5 5"/>
+<circle cx="34.0" cy="32.6" r="4.5" fill="#008ff5"/>
+<rect x="53.6" y="123.4" width="8" height="8" fill="#dc7a18"/>
+<circle cx="81.3" cy="32.6" r="4.5" fill="#008ff5"/>
+<rect x="100.9" y="123.4" width="8" height="8" fill="#dc7a18"/>
+<circle cx="128.5" cy="32.6" r="4.5" fill="#008ff5"/>
+<rect x="148.2" y="123.4" width="8" height="8" fill="#dc7a18"/>
+<circle cx="175.8" cy="32.6" r="4.5" fill="#008ff5"/>
+<rect x="195.5" y="123.4" width="8" height="8" fill="#dc7a18"/>
+<circle cx="223.1" cy="32.6" r="4.5" fill="#008ff5"/>
+<rect x="242.7" y="123.4" width="8" height="8" fill="#dc7a18"/>
+<circle cx="270.4" cy="32.6" r="4.5" fill="#008ff5"/>
+<rect x="290.0" y="123.4" width="8" height="8" fill="#dc7a18"/>
+</svg>

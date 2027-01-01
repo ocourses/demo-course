@@ -1,0 +1,54 @@
+/* Ce que les activités ajoutent à site-kit (../site-kit/css), qui donne la page, les cartes, les
+   champs et les onglets ; ses couleurs sont celles des jetons (theme-ocots.css). */
+p { margin: 0; }
+/* Dans la fenêtre du cours : la place de ses boutons ↗ et ✕ (design-tokens, .ocots-activity-commands :
+   39 px de haut, à 16 px du bord), et sur la même ligne un bouton de la même hauteur. */
+.ocots-embedded .entete { padding: 10px 7rem 0 16px; min-height: 62px; align-items: center; }
+.ocots-embedded .entete-actions button { height: 39px; }
+.ocots-embedded .retour, .ocots-embedded .fil-theme::before { display: none; }
+canvas.toile { touch-action: auto; } /* rien à y saisir : le doigt fait défiler la page */
+/* Quand la page ne prend pas la hauteur de la fenêtre (site-kit : moins de 620 px de haut, ou une
+   seule colonne), une figure en laisse assez pour le réglage ou le verdict (WEB2). */
+@media (max-width: 900px), (max-height: 619.98px) {
+  canvas.toile { max-height: 45vh; }
+}
+button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-pale); }
+.legende-points { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; font-size: .85rem; color: var(--discret); }
+.legende-points .pastille { --couleur-pastille: var(--discret); margin-right: .4em; }
+.legende-points .reste { --couleur-pastille: var(--serie-1); }
+.legende-points .fautif { --couleur-pastille: var(--alerte); margin: 0 .7em 0 .3em; outline: 1.5px solid var(--alerte); outline-offset: 2px; }
+
+/* ---- Atelier */
+.reglages .choix { gap: .3rem 1.6rem; margin: 0; }
+.reglages .zone-verdict { min-height: 2em; margin: 0; }
+.champs { display: flex; flex-wrap: wrap; gap: 0 2rem; min-height: 2.8rem; }
+.champs .champ { grid-template-columns: 1.4em minmax(8em, 15em) 5.6em; }
+.champs .unite { display: none; }
+.liste-essais { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.liste-essais p { grid-column: 1 / 3; min-height: 6em; margin-top: .3rem; }
+.essai { text-align: left; padding: .4rem .7rem; }
+
+/* ---- Duel (son cadre et ses étapes : ../site-kit/css/etapes.css) */
+.plateau { display: grid; gap: .8rem; }
+.replique { display: flex; gap: .8rem; align-items: flex-start; }
+.replique .qui { flex: none; width: 6.2rem; font-weight: 600; color: var(--alerte); }
+.replique.joueur .qui { color: var(--accent); }
+.replique .dit { flex: 1; min-width: 0; }
+.coup { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.coup input { width: 7rem; font-size: 1rem; text-align: right; }
+.formules { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem; }
+.formules button { min-height: 3rem; }
+.arbitre { min-height: 5.5rem; display: flex; gap: 1rem; align-items: center; border-left-width: 4px; }
+.arbitre p { flex: 1; }
+.arbitre.gagne { border-left-color: var(--observateur); background: var(--observateur-zone); }
+.arbitre.perdu { border-left-color: var(--alerte); background: var(--bloc-controleur); }
+
+@media (max-width: 900px) {
+  .illustration-zone { order: 0; } /* les réglages, les figures, puis le texte */
+  .illustration-texte { order: 1; }
+}
+@media (max-width: 640px) {
+  .fil-theme::before { display: none; }
+  .replique, .arbitre { flex-direction: column; gap: .3rem; align-items: stretch; }
+  .duel canvas.toile { aspect-ratio: 16 / 9; }
+}

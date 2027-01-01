@@ -1,0 +1,757 @@
+[
+ {
+  "objectID": "index.html",
+  "href": "index.html",
+  "title": "Suites réelles",
+  "section": "",
+  "text": "Version 0.1.0 · année 2026-2027 · journal des versions\n\n\nQue veut dire « s’approcher d’une limite » ? On part de la définition de la convergence, on en tire les premières propriétés, puis on apprend à prouver qu’une limite existe sans savoir la calculer.\n\n\nCommencer le cours Polycopié Transparents\n\nLes transparents en PDF : 16:9 · 4:3\n\n\n\n\nChapitre 1\nSuites réelles\nUne méthode numérique donne une valeur approchée, puis une autre, puis une autre.\n\n\n\n\n\nTD 1\nSuites réelles\nLe but de ce TD est de manipuler la Définition 1.1.1 : montrer qu’une suite converge en revenant à la définition, montrer qu’une suite diverge, puis utiliser le Théorème 1.3.2 pour une suite définie par récurrence.\nÉnoncé (PDF)\n\n\n\n\n\nTP 1\nSuites réelles en machine\nÀ la fin de ce TP, vous savez : calculer en machine le rang \\(N\\) de la Définition 1.1.1, et le contrôler par un calcul à la main ; mesurer la vitesse à laquelle une suite approche sa limite.\nJulia · Python\n\n\n\n\nCe travail est ouvert et il évolue. Vous pouvez le relire, refaire ses preuves et relancer ses calculs. Une erreur, un oubli, un résultat que vous n’arrivez pas à reproduire ? Ouvrez une issue : même un doute ou une question est utile."
+ },
+ {
+  "objectID": "chap-suites.html",
+  "href": "chap-suites.html",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "",
+  "text": "Une méthode numérique donne une valeur approchée, puis une autre, puis une autre. S’approchent-elles de la solution ? Nous donnons un sens précis à cette question avec la définition de la convergence, puis nous établissons les premières propriétés des suites convergentes. Nous démontrons enfin le théorème de la limite monotone, qui garantit l’existence d’une limite sans la calculer.\nNous supposons connue la borne supérieure d’une partie de \\(\\R\\). Pour une autre présentation de ces résultats, nous renvoyons à [1, chap. 2] et [2, chap. 3].",
+  "crumbs": [
+   "Cours",
+   "1 Suites réelles"
+  ],
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:convergence",
+  "href": "chap-suites.html#sec:convergence",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "1.1 Convergence",
+  "text": "1.1 Convergence\nPour dire qu’une suite s’approche d’un réel aussi près qu’on le veut, il faut quantifier « aussi près » et « à partir d’un certain rang ».\n\n\nDéfinition 1.1.1 Suite convergente\n\n\nUne suite réelle \\((u_n)_{n \\in \\N}\\) converge vers \\(\\ell \\in \\R\\) si \\[\n\\forall \\varepsilon &gt; 0,\\ \\exists N \\in \\N,\\ \\forall n \\ge N,\\quad \\abs{u_n - \\ell} \\le \\varepsilon.\n\\]\n\n\nLa Figure 1.1 montre la définition à l’œuvre : une fois \\(\\varepsilon\\) choisi, les termes finissent par entrer dans la bande \\([\\ell - \\varepsilon, \\ell + \\varepsilon]\\) et n’en sortent plus.\n\n\n\nimport { animation, format, colours } from \"./ocots-style/assets/ocots-interactive.js\"\n\nconvergence = {\n  const last = 60, limit = 2, epsilons = [1, 0.5, 0.25, 0.1];\n  const terms = Array.from({ length: last + 1 }, (_, n) =&gt; ({ n, u: (2 * n + 1) / (n + 3) }));\n  // l'arrondi des flottants : 5/0.1 - 3 ne doit pas donner 48\n  const ranks = epsilons.map((eps) =&gt; Math.max(0, Math.ceil(5 / eps - 3 - 1e-9)));\n  const french = document.documentElement.lang.startsWith(\"fr\");\n  const number = (x) =&gt; french ? format(x, 2).replace(\".\", \",\") : format(x, 2);\n\n  // les temps, en secondes : placer la bande, faire arriver les termes, laisser lire ; à la fin,\n  // laisser lire le tableau entier avant de recommencer\n  const band = 1, arrival = 3.2, reading = 1.2, end = 2.5;\n  const turn = band + arrival + reading;\n  let shown = \"\";\n\n  const draw = (t) =&gt; {\n    const k = Math.min(Math.floor(t / turn), epsilons.length - 1);\n    const s = t - k * turn;\n    const moving = Math.min(s / band, 1);\n    const from = k ? epsilons[k - 1] : epsilons[0];\n    const eps = from + (epsilons[k] - from) * moving;\n    const opacity = 0.15 * (k ? 1 : moving);\n    const seen = Math.floor(Math.min(Math.max((s - band) / arrival, 0), 1) * terms.length);\n    const N = ranks[k];\n    const done = k + (seen === terms.length ? 1 : 0);  // les colonnes remplies du tableau\n    const c = colours(\"series-1\", \"series-2\", \"series-ink\");\n    const state = [eps, opacity, seen, done, c[\"series-ink\"]].join();\n    if (state === shown) return null;\n    shown = state;\n    const plot = Plot.plot({\n      width: 640, height: 290,\n      style: { background: \"transparent\", color: c[\"series-ink\"] },\n      x: { domain: [-0.5, last + 0.5], label: \"n\", grid: true },\n      y: { domain: [0, 3.1], label: \"u_n\", grid: true },\n      marks: [\n        Plot.rect([0], { x1: -0.5, x2: last + 0.5, y1: limit - eps, y2: limit + eps,\n          fill: c[\"series-2\"], fillOpacity: opacity }),\n        Plot.ruleY([limit], { stroke: \"currentColor\", strokeDasharray: \"6,4\" }),\n        // les termes déjà vus restent en gris pâle : on compare d'un ε au suivant\n        Plot.dot(k ? terms.slice(seen) : [], { x: \"n\", y: \"u\", r: 2, fill: \"currentColor\", fillOpacity: 0.25 }),\n        Plot.dot(terms.slice(0, Math.min(seen, N)), { x: \"n\", y: \"u\", r: 3, symbol: \"times\",\n          stroke: \"currentColor\", strokeWidth: 1.75 }),\n        Plot.dot(terms.slice(N, Math.max(seen, N)), { x: \"n\", y: \"u\", r: 3, fill: c[\"series-1\"] }),\n        ...(seen &gt; N ? [\n          Plot.ruleX([N], { stroke: c[\"series-2\"], strokeDasharray: \"2,3\", strokeWidth: 1.5 }),\n          Plot.text([0], { x: N, y: 0.2, dx: 6, text: [`N = ${N}`], textAnchor: \"start\", fontSize: 13 })\n        ] : []),\n        Plot.text([0], { x: last, y: 0.2, text: [`ε = ${number(epsilons[k])}`], textAnchor: \"end\", fontSize: 14 })\n      ]\n    });\n    const cells = (values, filled) =&gt; values.map((v, i) =&gt; html`&lt;td&gt;${i &lt; filled ? v : \"\\u00a0\"}&lt;/td&gt;`);\n    return html`&lt;div&gt;${plot}&lt;table class=\"ocots-animation-table\"&gt;\n      &lt;tr&gt;&lt;th&gt;ε&lt;/th&gt;${cells(epsilons.map(number), k + 1)}&lt;/tr&gt;\n      &lt;tr&gt;&lt;th&gt;N&lt;/th&gt;${cells(ranks, done)}&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;`;\n  };\n\n  const pairs = epsilons.map((eps, i) =&gt; `ε = ${number(eps)}, N = ${ranks[i]}`).join(french ? \" ; \" : \"; \");\n  return animation({ duration: epsilons.length * turn + end, draw,\n    label: french ? `Le rang N à partir duquel les termes restent dans la bande, pour quatre valeurs de ε : ${pairs}.`\n                  : `The index N from which the terms stay in the band, for four values of ε: ${pairs}.` });\n}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 1.1. Les termes de \\(u_n = \\frac{2n + 1}{n + 3}\\), qui converge vers \\(\\ell = 2\\). Pour \\(\\varepsilon = \\frac12\\), ils restent dans la bande à partir du rang \\(N = 7\\), puisque \\(\\abs{u_n - 2} = \\frac{5}{n + 3}\\).\n\nCoulisses\n\nNi expérience ni données : la figure trace des formules.\n\nTracé\n\nInteractive (Observable JS)Imprimée (pgfplots)\n\n\ncontent/figures/convergence.ojs\n// Figure \"convergence\", animée : les termes u_n = (2n+1)/(n+3), la bande [2-ε, 2+ε] et le rang\n// N à partir duquel ils y restent (|u_n - 2| = 5/(n+3) : le plus petit entier ≥ 5/ε - 3). ε\n// d'abord, N ensuite, et N grandit quand ε diminue : pour chaque ε, la bande se place, les\n// termes arrivent un par un, puis le tableau reçoit N. Le réglage de ε est dans l'activité\n// « Atelier ε–N ». Couleurs et formes : celles de la figure statique (un disque dans la bande, une\n// croix hors de la bande ; la limite en encre).\nimport { animation, format, colours } from \"./ocots-style/assets/ocots-interactive.js\"\n\nconvergence = {\n  const last = 60, limit = 2, epsilons = [1, 0.5, 0.25, 0.1];\n  const terms = Array.from({ length: last + 1 }, (_, n) =&gt; ({ n, u: (2 * n + 1) / (n + 3) }));\n  // l'arrondi des flottants : 5/0.1 - 3 ne doit pas donner 48\n  const ranks = epsilons.map((eps) =&gt; Math.max(0, Math.ceil(5 / eps - 3 - 1e-9)));\n  const french = document.documentElement.lang.startsWith(\"fr\");\n  const number = (x) =&gt; french ? format(x, 2).replace(\".\", \",\") : format(x, 2);\n\n  // les temps, en secondes : placer la bande, faire arriver les termes, laisser lire ; à la fin,\n  // laisser lire le tableau entier avant de recommencer\n  const band = 1, arrival = 3.2, reading = 1.2, end = 2.5;\n  const turn = band + arrival + reading;\n  let shown = \"\";\n\n  const draw = (t) =&gt; {\n    const k = Math.min(Math.floor(t / turn), epsilons.length - 1);\n    const s = t - k * turn;\n    const moving = Math.min(s / band, 1);\n    const from = k ? epsilons[k - 1] : epsilons[0];\n    const eps = from + (epsilons[k] - from) * moving;\n    const opacity = 0.15 * (k ? 1 : moving);\n    const seen = Math.floor(Math.min(Math.max((s - band) / arrival, 0), 1) * terms.length);\n    const N = ranks[k];\n    const done = k + (seen === terms.length ? 1 : 0);  // les colonnes remplies du tableau\n    const c = colours(\"series-1\", \"series-2\", \"series-ink\");\n    const state = [eps, opacity, seen, done, c[\"series-ink\"]].join();\n    if (state === shown) return null;\n    shown = state;\n    const plot = Plot.plot({\n      width: 640, height: 290,\n      style: { background: \"transparent\", color: c[\"series-ink\"] },\n      x: { domain: [-0.5, last + 0.5], label: \"n\", grid: true },\n      y: { domain: [0, 3.1], label: \"u_n\", grid: true },\n      marks: [\n        Plot.rect([0], { x1: -0.5, x2: last + 0.5, y1: limit - eps, y2: limit + eps,\n          fill: c[\"series-2\"], fillOpacity: opacity }),\n        Plot.ruleY([limit], { stroke: \"currentColor\", strokeDasharray: \"6,4\" }),\n        // les termes déjà vus restent en gris pâle : on compare d'un ε au suivant\n        Plot.dot(k ? terms.slice(seen) : [], { x: \"n\", y: \"u\", r: 2, fill: \"currentColor\", fillOpacity: 0.25 }),\n        Plot.dot(terms.slice(0, Math.min(seen, N)), { x: \"n\", y: \"u\", r: 3, symbol: \"times\",\n          stroke: \"currentColor\", strokeWidth: 1.75 }),\n        Plot.dot(terms.slice(N, Math.max(seen, N)), { x: \"n\", y: \"u\", r: 3, fill: c[\"series-1\"] }),\n        ...(seen &gt; N ? [\n          Plot.ruleX([N], { stroke: c[\"series-2\"], strokeDasharray: \"2,3\", strokeWidth: 1.5 }),\n          Plot.text([0], { x: N, y: 0.2, dx: 6, text: [`N = ${N}`], textAnchor: \"start\", fontSize: 13 })\n        ] : []),\n        Plot.text([0], { x: last, y: 0.2, text: [`ε = ${number(epsilons[k])}`], textAnchor: \"end\", fontSize: 14 })\n      ]\n    });\n    const cells = (values, filled) =&gt; values.map((v, i) =&gt; html`&lt;td&gt;${i &lt; filled ? v : \"\\u00a0\"}&lt;/td&gt;`);\n    return html`&lt;div&gt;${plot}&lt;table class=\"ocots-animation-table\"&gt;\n      &lt;tr&gt;&lt;th&gt;ε&lt;/th&gt;${cells(epsilons.map(number), k + 1)}&lt;/tr&gt;\n      &lt;tr&gt;&lt;th&gt;N&lt;/th&gt;${cells(ranks, done)}&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;`;\n  };\n\n  const pairs = epsilons.map((eps, i) =&gt; `ε = ${number(eps)}, N = ${ranks[i]}`).join(french ? \" ; \" : \"; \");\n  return animation({ duration: epsilons.length * turn + end, draw,\n    label: french ? `Le rang N à partir duquel les termes restent dans la bande, pour quatre valeurs de ε : ${pairs}.`\n                  : `The index N from which the terms stay in the band, for four values of ε: ${pairs}.` });\n}\n\n\ncontent/figures/convergence.tex\n% Figure \"convergence\" (Définition de la convergence) : les termes u_n = (2n+1)/(n+3), la\n% bande [ℓ-ε, ℓ+ε] pour ℓ = 2 et ε = 1/2, et le rang N = 7 à partir duquel ils y restent\n% (|u_n - 2| = 5/(n+3) ≤ 1/2 dès que n ≥ 7) : une croix avant N, un disque ensuite. Pas de\n% données : une formule.\n\\begin{tikzpicture}\n    \\begin{axis}[\n        width=0.62\\linewidth, height=5.5cm,\n        xlabel={$n$}, ylabel={$u_n$},\n        xmin=-0.5, xmax=20.5, ymin=0, ymax=2.8,\n        grid=major, grid style={ocots-c-series-grid}]\n        \\fill[ocots-c-series-2, opacity=0.15] (axis cs:-0.5,1.5) rectangle (axis cs:20.5,2.5);\n        \\addplot[ocots-c-series-ink, dashed, domain=-0.5:20.5] {2};\n        \\draw[ocots-c-series-2, densely dotted, semithick] (axis cs:7,0) -- (axis cs:7,2.8);\n        \\node[anchor=south west, font=\\footnotesize] at (axis cs:7,0.1) {$N = 7$};\n        \\node[anchor=west, font=\\footnotesize] at (axis cs:12,1.3) {$\\ell \\pm \\varepsilon$};\n        \\addplot[only marks, mark=x, mark size=1.8pt, semithick, ocots-c-series-ink, samples at={0,...,6}]\n            {(2*x+1)/(x+3)};\n        \\addplot[only marks, mark=*, mark size=1.4pt, ocots-c-series-1, samples at={7,...,20}]\n            {(2*x+1)/(x+3)};\n    \\end{axis}\n\\end{tikzpicture}\n\n\n\n\n\n\n\nLe rang \\(N\\) dépend en général de \\(\\varepsilon\\)⁠ : on l’écrit \\(N_\\varepsilon\\) quand on veut le souligner. La convergence, elle, ne dépend pas des premiers termes : modifier un nombre fini de termes ne change ni la convergence ni la limite. En particulier, une suite stationnaire converge vers sa valeur finale.\n\n\nRemarque 1.1.1\n\n\nLa définition s’étend aux suites complexes, en remplaçant la valeur absolue par le module.\n\n\n\nToutes les suites n’entrent pas dans la bande aussi sagement. L’atelier permet d’en essayer d’autres, et de régler \\(\\varepsilon\\).\nManipuler · 5 minAtelier ε–NResserrer la bande autour de la limite, et voir pourquoi tous les termes doivent y rester.\n\n\nQuestion. On échange les deux premiers quantificateurs de la définition : \\[\n\\exists N \\in \\N,\\ \\forall \\varepsilon &gt; 0,\\ \\forall n \\ge N,\\quad \\abs{u_n - \\ell} \\le \\varepsilon.\n\\] À quoi cette phrase équivaut-elle ?\n\n\nLa suite converge vers \\(\\ell\\).\n\nIci, \\(N\\) est choisi avant \\(\\varepsilon\\)⁠ : le même rang doit convenir à tous les \\(\\varepsilon\\). La suite \\(\\frac{1}{n + 1}\\) converge vers \\(0\\), mais aucun rang ne convient à tous.\n\n\n\nLa suite est égale à \\(\\ell\\) à partir d’un certain rang.\n\n\nLa suite est bornée.\n\nUne suite qui vérifie cette phrase est bien bornée, mais la réciproque est fausse : la suite \\(((-1)^n)\\) est bornée et ne la vérifie pour aucun \\(\\ell\\).\n\n\n\nVoir la réponse\nPour \\(n \\ge N\\), \\(\\abs{u_n - \\ell}\\) est inférieur ou égal à tout \\(\\varepsilon &gt; 0\\)⁠ : il est nul, et \\(u_n = \\ell\\). Dans la définition, \\(N\\) vient après \\(\\varepsilon\\) et peut en dépendre.\nÀ relire : Définition 1.1.1.\n\n\nCette limite, quand elle existe, ne laisse aucune place à l’ambiguïté : une suite ne s’approche que d’un seul réel.\n\n\nThéorème 1.1.2 Unicité de la limiteLean\n\n\nSi une suite converge, sa limite est unique.\n\n\n\n\nDémonstration.\nSi \\((u_n)\\) converge vers \\(\\ell\\) et vers \\(\\ell'\\), pour tout \\(\\varepsilon &gt; 0\\) et \\(n\\) assez grand, l’inégalité triangulaire donne \\[\n\\abs{\\ell - \\ell'} \\le \\abs{\\ell - u_n} + \\abs{u_n - \\ell'} \\le 2\\varepsilon.\n\\]\n\n\n\nExplorer\n\n\nÉnoncé\n\nSi une suite converge, sa limite est unique.\n\n\nSuites.limite_unique · lean/Suites/Convergence.lean, lignes 48 à 59\n/-- Si une suite converge, sa limite est unique. -/\ntheorem limite_unique {u : ℕ → ℝ} {l l' : ℝ}\n    (h : Converge u l) (h' : Converge u l') : l = l'\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nDémonstration\n\nSi \\((u_n)\\) converge vers \\(\\ell\\) et vers \\(\\ell'\\), pour tout \\(\\varepsilon &gt; 0\\) et \\(n\\) assez grand, l’inégalité triangulaire donne \\[\n\\abs{\\ell - \\ell'} \\le \\abs{\\ell - u_n} + \\abs{u_n - \\ell'} \\le 2\\varepsilon.\n\\]\n\n\nSuites.limite_unique · lean/Suites/Convergence.lean, lignes 48 à 59\n:= by\n  by_contra hne\n  have hpos : 0 &lt; |l - l'| := abs_pos.mpr (sub_ne_zero.mpr hne)\n  obtain ⟨N, hN⟩ := h (|l - l'| / 4) (by linarith)\n  obtain ⟨N', hN'⟩ := h' (|l - l'| / 4) (by linarith)\n  have h1 := hN (max N N') (le_max_left _ _)\n  have h2 := hN' (max N N') (le_max_right _ _)\n  have h3 : |l - l'| ≤ |l - u (max N N')| + |u (max N N') - l'| := abs_sub_le _ _ _\n  rw [abs_sub_comm l (u _)] at h3\n  linarith\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\n\n\n\nNe garder qu’une partie des termes n’y change rien : toute sous-suite d’une suite convergente converge vers la même limite. Une suite qui a deux sous-suites de limites différentes ne converge donc pas.\nLa convergence entraîne une première information, globale cette fois, sur la suite : elle ne peut pas partir à l’infini.\n\n\nProposition 1.1.3\n\n\nToute suite convergente est bornée.\n\n\n\nDémonstration.\nAvec \\(\\varepsilon = 1\\) dans la Définition 1.1.1, on a \\(\\abs{u_n} \\le \\abs{\\ell} + 1\\) pour \\(n \\ge N\\), et il ne reste qu’un nombre fini de termes à majorer.\n\n\nLa réciproque est fausse : la suite \\(((-1)^n)\\) est bornée et ne converge pas. On dit parfois qu’elle « oscille ».\nUne suite qui n’est pas bornée ne converge donc pas. On peut parfois en dire plus : aussi grand que soit le réel fixé à l’avance, les termes finissent par le dépasser et restent au-dessus.\n\n\nDéfinition 1.1.4 Limite infinie\n\n\nUne suite réelle \\((u_n)_{n \\in \\N}\\) tend vers \\(+\\infty\\), ce que l’on écrit \\(u_n \\to +\\infty\\), si \\[\n\\forall A \\in \\R,\\ \\exists N \\in \\N,\\ \\forall n \\ge N,\\quad u_n \\ge A.\n\\]\n\n\nLa suite \\(u_n = n\\) tend vers \\(+\\infty\\)⁠ : il suffit de prendre \\(N \\ge A\\). Une suite qui tend vers \\(+\\infty\\) n’est pas majorée, donc elle ne converge pas. La réciproque est fausse : la suite \\(u_n = (1 + (-1)^n)\\,n\\) n’est pas majorée, mais elle s’annule à tous les rangs impairs et ne tend pas vers \\(+\\infty\\). L’Exercice 1.4.4 montre que cela n’arrive pas à une suite croissante.",
+  "crumbs": [
+   "Cours",
+   "1 Suites réelles"
+  ],
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:operations",
+  "href": "chap-suites.html#sec:operations",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "1.2 Opérations",
+  "text": "1.2 Opérations\nRevenir à la définition pour chaque nouvelle suite serait long. Le théorème suivant l’évite pour les sommes et les produits : il suffit d’opérer sur les limites.\n\n\nThéorème 1.2.1 Opérations sur les limites\n\n\nSi \\(u_n \\to \\ell\\) et \\(v_n \\to \\ell'\\), alors \\(u_n + v_n \\to \\ell + \\ell'\\) et \\(u_n v_n \\to \\ell \\ell'\\).\n\n\n\nDémonstration.\nPour la somme, soit \\(\\varepsilon &gt; 0\\). À partir d’un certain rang, on a à la fois \\(\\abs{u_n - \\ell} \\le \\frac{\\varepsilon}{2}\\) et \\(\\abs{v_n - \\ell'} \\le \\frac{\\varepsilon}{2}\\), et l’inégalité triangulaire donne \\[\n\\abs{(u_n + v_n) - (\\ell + \\ell')} \\le \\abs{u_n - \\ell} + \\abs{v_n - \\ell'} \\le \\varepsilon.\n\\]\nPour le produit, on écrit \\(u_n v_n - \\ell \\ell' = u_n (v_n - \\ell') + \\ell' (u_n - \\ell)\\) et on utilise la Proposition 1.1.3.\n\n\n\nQuestion. Les suites \\((u_n)\\) et \\((v_n)\\) divergent toutes les deux. Que peut-on dire de la suite \\((u_n + v_n)\\)⁠ ?\n\n\nElle diverge.\n\nPas toujours : avec \\(u_n = (-1)^n\\) et \\(v_n = -(-1)^n\\), la somme est nulle.\n\n\n\nElle converge.\n\nPas toujours : avec \\(u_n = v_n = n\\), la somme \\(2n\\) diverge.\n\n\n\nOn ne peut pas conclure.\n\n\nVoir la réponse\nLe théorème suppose que les deux suites convergent. Sans cette hypothèse, il ne dit rien : la somme peut converger ou diverger.\nÀ relire : Théorème 1.2.1.\n\n\nIl reste à connaître quelques limites de départ. L’exemple suivant en donne une, avec la définition.\n\n\nExemple 1.2.1 Une première limite\n\n\nLa suite \\(u_n = \\frac{1}{n + 1}\\) converge vers \\(0\\)⁠ : pour \\(\\varepsilon &gt; 0\\), il suffit de prendre \\(N \\ge 1/\\varepsilon\\).\n\n\nLe Théorème 1.2.1 donne alors, sans nouveau calcul, \\(\\frac{1}{(n + 1)^2} \\to 0\\).",
+  "crumbs": [
+   "Cours",
+   "1 Suites réelles"
+  ],
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:monotones",
+  "href": "chap-suites.html#sec:monotones",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "1.3 Suites monotones",
+  "text": "1.3 Suites monotones\nJusqu’ici, pour montrer qu’une suite converge, il fallait connaître sa limite. On peut parfois s’en passer : si une suite croît et reste majorée, la propriété de la borne supérieure fournit la limite à notre place. Précisons d’abord ce que veut dire croître.\n\n\nDéfinition 1.3.1 Suite croissante\n\n\nUne suite \\((u_n)\\) est croissante si \\(u_n \\le u_{n+1}\\) pour tout \\(n\\).\n\n\nUne suite croissante ne peut pas osciller, puisqu’elle ne redescend jamais, mais elle peut encore partir à l’infini. Un plafond l’en empêche : elle se resserre alors sur le plus petit des plafonds, sa borne supérieure. C’est ce que garantit le résultat suivant.\n\n\nThéorème 1.3.2 Limite monotoneLean\n\n\nToute suite croissante et majorée converge vers la borne supérieure de ses termes.\n\n\n\n\nDémonstration.\nUn terme dépasse \\(\\sup_n u_n - \\varepsilon\\), et la croissance y maintient tous les suivants.\n\n\n\nExplorer\n\n\nÉnoncé\n\nToute suite croissante et majorée converge vers la borne supérieure de ses termes.\n\n\nSuites.monotone_bornee_converge · lean/Suites/Monotones.lean, lignes 28 à 39\n/-- Une suite croissante et majorée converge vers la borne supérieure de ses termes. -/\ntheorem monotone_bornee_converge {u : ℕ → ℝ} (hc : Croissante u) (hm : Majoree u) :\n    Converge u (⨆ n, u n)\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nDémonstration (courte)\n\nUn terme dépasse \\(\\sup_n u_n - \\varepsilon\\), et la croissance y maintient tous les suivants.\n\n\n\nDémonstration (complète)\n\nSoit \\(\\ell = \\sup_n u_n\\), fini puisque la suite est majorée. Pour \\(\\varepsilon &gt; 0\\), \\(\\ell - \\varepsilon\\) n’est pas un majorant : il existe \\(N\\) tel que \\(u_N &gt; \\ell - \\varepsilon\\). La croissance donne alors, pour \\(n \\ge N\\), \\[\n\\ell - \\varepsilon &lt; u_N \\le u_n \\le \\ell,\n\\] donc \\(\\abs{u_n - \\ell} \\le \\varepsilon\\)⁠ : c’est la Définition 1.1.1.\n\n\nSuites.monotone_bornee_converge · lean/Suites/Monotones.lean, lignes 28 à 39\n:= by\n  obtain ⟨M, hM⟩ := hm\n  have hbdd : BddAbove (Set.range u) := ⟨M, by rintro _ ⟨n, rfl⟩; exact hM n⟩\n  intro ε hε\n  obtain ⟨N, hN⟩ := exists_lt_of_lt_ciSup (sub_lt_self (⨆ n, u n) hε)\n  refine ⟨N, fun n hn =&gt; ?_⟩\n  have h1 : u N ≤ u n := monotone_nat_of_le_succ hc hn\n  have h2 : u n ≤ ⨆ n, u n := le_ciSup hbdd n\n  rw [abs_le]\n  constructor &lt;;&gt; linarith\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nModèle. Une suite homographique\n\nLa suite \\(u_n = \\frac{2n + 1}{n + 3} = 2 - \\frac{5}{n + 3}\\) est croissante et majorée par \\(2\\). Elle converge vers \\(2\\), la borne supérieure de ses termes, sans jamais l’atteindre.\n\n\nSuites.homographique_croissante_majoree · lean/Suites/Monotones.lean, lignes 41 à 54\n/-- Modèle : la suite `(2n + 1) / (n + 3)`, à valeurs réelles, est croissante et majorée par `2`. -/\ntheorem homographique_croissante_majoree :\n    Croissante (fun n =&gt; (2 * (n : ℝ) + 1) / (n + 3)) ∧\n      ∀ n : ℕ, (2 * (n : ℝ) + 1) / (n + 3) ≤ 2 := by\n  constructor\n  · intro n\n    have h : (0 : ℝ) ≤ n := n.cast_nonneg\n    push_cast\n    rw [div_le_div_iff₀ (by linarith) (by linarith)]\n    nlinarith\n  · intro n\n    have h : (0 : ℝ) ≤ n := n.cast_nonneg\n    rw [div_le_iff₀ (by linarith)]\n    linarith\nSuites.homographique_converge · lean/Suites/Monotones.lean, lignes 72 à 83\n/-- Ce modèle converge vers `2`, la borne supérieure de ses termes. -/\ntheorem homographique_converge :\n    Converge (fun n =&gt; (2 * (n : ℝ) + 1) / (n + 3)) 2 ∧\n      IsLUB (Set.range fun n : ℕ =&gt; (2 * (n : ℝ) + 1) / (n + 3)) 2 := by\n  have hconv : Converge (fun n =&gt; (2 * (n : ℝ) + 1) / (n + 3)) 2 := homographique_limite\n  obtain ⟨hc, hm⟩ := homographique_croissante_majoree\n  have hsup := limite_unique hconv (monotone_bornee_converge hc ⟨2, hm⟩)\n  refine ⟨hconv, ?_⟩\n  have hbdd : BddAbove (Set.range fun n : ℕ =&gt; (2 * (n : ℝ) + 1) / (n + 3)) :=\n    ⟨2, by rintro _ ⟨n, rfl⟩; exact hm n⟩\n  have hlub := isLUB_ciSup hbdd\n  rwa [← hsup] at hlub\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nModèle. Une suite constante (cas limite)\n\nLa suite \\(u_n = c\\), avec \\(c \\in \\R\\), est croissante sans l’être strictement, et majorée par \\(c\\). Elle converge vers \\(c\\), la borne supérieure de ses termes.\n\n\nSuites.constante_modele · lean/Suites/Monotones.lean, lignes 85 à 93\n/-- Modèle limite : une suite constante est croissante sans l'être strictement, et converge\nvers sa valeur, la borne supérieure (donc un majorant) de ses termes. -/\ntheorem constante_modele (c : ℝ) :\n    Croissante (fun _ =&gt; c) ∧ ¬ StrictMono (fun _ : ℕ =&gt; c) ∧\n      Converge (fun _ =&gt; c) c ∧ IsLUB (Set.range fun _ : ℕ =&gt; c) c := by\n  refine ⟨fun _ =&gt; le_rfl, fun h =&gt; lt_irrefl c (h Nat.zero_lt_one), ?_, ?_⟩\n  · intro ε hε\n    exact ⟨0, fun n _ =&gt; by simpa using hε.le⟩\n  · simp [Set.range_const]\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nContre-modèle, sans « croissante » (Exemple\n1.3.1). Une suite majorée qui ne converge pas\n\nLa suite \\(u_n = (-1)^n\\) est majorée par \\(1\\), mais elle n’est pas croissante. Elle ne converge pas : deux termes consécutifs restent à distance \\(2\\) l’un de l’autre.\n\n\nSuites.alternee_diverge · lean/Suites/Monotones.lean, lignes 109 à 126\n/-- Contre-modèle, sans « croissante » : la suite `(-1)ⁿ` est majorée par `1`, n'est pas\ncroissante et ne converge pas. -/\ntheorem alternee_diverge :\n    (∀ n : ℕ, (-1 : ℝ) ^ n ≤ 1) ∧ ¬ Croissante (fun n =&gt; (-1) ^ n) ∧\n      ¬ ∃ l, Converge (fun n =&gt; (-1) ^ n) l := by\n  refine ⟨fun n =&gt; ?_, fun h =&gt; ?_, ?_⟩\n  · rcases neg_one_pow_eq_or ℝ n with h | h &lt;;&gt; simp [h]\n  · have := h 0\n    norm_num at this\n  · rintro ⟨l, hl⟩\n    obtain ⟨N, hN⟩ := hl (1 / 2) (by norm_num)\n    have h1 := hN (2 * N) (by omega)\n    have h2 := hN (2 * N + 1) (by omega)\n    have e1 : (-1 : ℝ) ^ (2 * N) = 1 := by simp\n    have e2 : (-1 : ℝ) ^ (2 * N + 1) = -1 := by simp [pow_succ]\n    simp only [e1, e2] at h1 h2\n    rw [abs_le] at h1 h2\n    linarith [h1.1, h1.2, h2.1, h2.2]\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nContre-modèle, sans « majorée ». La suite des entiers\n\nLa suite \\(u_n = n\\) est croissante, mais elle n’est pas majorée. Elle ne converge pas, puisque toute suite convergente est bornée (Proposition 1.1.3).\n\n\nSuites.id_croissante_diverge · lean/Suites/Monotones.lean, lignes 95 à 107\n/-- Contre-modèle, sans « majorée » : la suite `n` est croissante, n'est pas majorée et ne\nconverge pas. -/\ntheorem id_croissante_diverge :\n    Croissante (fun n =&gt; (n : ℝ)) ∧ ¬ Majoree (fun n =&gt; (n : ℝ)) ∧\n      ¬ ∃ l, Converge (fun n =&gt; (n : ℝ)) l := by\n  refine ⟨fun n =&gt; by push_cast; linarith, ?_, ?_⟩\n  · rintro ⟨M, hM⟩\n    obtain ⟨n, hn⟩ := exists_nat_gt M\n    exact absurd (hM n) (not_le.mpr hn)\n  rintro ⟨l, hl⟩\n  obtain ⟨M, hM⟩ := bornee_of_converge hl\n  obtain ⟨n, hn⟩ := exists_nat_gt M\n  exact absurd ((le_abs_self _).trans (hM n)) (not_le.mpr hn)\n\nVérifié à cette compilation : aucun sorry, aucun axiome autre que propext, Classical.choice, Quot.sound ; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\n\n\n\nAucune des deux hypothèses ne peut être retirée. L’exemple suivant se passe de la croissance ; la suite des entiers, croissante mais non majorée, ne converge pas non plus.\n\n\nExemple 1.3.1 Une suite majorée qui ne converge pasLean\n\n\nLa suite \\(u_n = (-1)^n\\) est majorée par \\(1\\), mais elle n’est pas croissante. Elle ne converge pas : deux termes consécutifs restent à distance \\(2\\) l’un de l’autre.\n\n\nLe Théorème 1.3.2 sert surtout pour les suites définies par récurrence, dont la limite ne se lit pas sur la formule. Ainsi, la suite définie par \\(u_0 = 0\\) et \\(u_{n+1} = \\sqrt{2 + u_n}\\) est croissante et majorée par \\(2\\)⁠ : elle converge. L’Exercice 1.4.3 le démontre, puis trouve la limite.\n\nQuestion. Quelles hypothèses suffisent pour affirmer que \\((u_n)\\) converge ?\nPlusieurs réponses sont justes.\n\n\nElle est croissante et majorée.\n\n\nElle est décroissante et minorée.\n\nLa suite \\((-u_n)\\) est alors croissante et majorée : elle converge, donc \\((u_n)\\) aussi.\n\n\n\nElle est bornée.\n\nLa suite \\(((-1)^n)\\) est bornée et ne converge pas.\n\n\n\nElle est croissante.\n\nLa suite \\(u_n = n\\) est croissante et ne converge pas.\n\n\n\nVoir la réponse\nPour appliquer le théorème, il faut à la fois un sens de variation et une borne du bon côté : majorée si la suite est croissante, minorée si elle est décroissante.\nÀ relire : Théorème 1.3.2.",
+  "crumbs": [
+   "Cours",
+   "1 Suites réelles"
+  ],
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:exercices",
+  "href": "chap-suites.html#sec:exercices",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "1.4 Exercices",
+  "text": "1.4 Exercices\nLes exercices sont regroupés par objectif ; si les premiers d’un groupe sont réussis sans difficulté, on peut passer au groupe suivant. Les TD en reprennent une partie.\n\nAvant de s’y mettre, quelques questions permettent de vérifier que les énoncés du chapitre sont bien compris, et de repérer ce qu’il faut relire.\nSe tester · 8 minLe point sur les suitesCinq questions sur tout le chapitre, une réponse expliquée à chaque fois, et ce qu’il faut relire.\n\n\nRevenir à la définition\nCes deux exercices font travailler la Définition 1.1.1 : le premier pour montrer qu’une suite converge, le second pour montrer qu’une suite diverge.\n\nPour s’échauffer avant les deux premiers exercices, la définition peut se jouer à deux.\nJouer · 10 minLe duel ε–NL’adversaire choisit ε, vous répondez N. Puis les rôles s’inversent.\n\n\n\nExercice 1.4.1\n\n\nMontrer à l’aide de la définition que la suite \\(u_n = \\frac{2n + 1}{n + 3}\\) converge, et préciser sa limite.\n\n\n\nCorrigé\nLa limite est \\(2\\)⁠ : pour tout \\(n\\), \\[\n\\abs{u_n - 2} = \\frac{\\abs{2n + 1 - 2n - 6}}{n + 3} = \\frac{5}{n + 3}.\n\\] Pour \\(\\varepsilon &gt; 0\\), \\(\\abs{u_n - 2} \\le \\varepsilon\\) dès que \\(n \\ge 5/\\varepsilon - 3\\)⁠ : c’est la Définition 1.1.1 avec \\(N \\ge 5/\\varepsilon\\). La suite \\((u_n)\\) converge donc vers \\(2\\).\n\n\n\n\nExercice 1.4.2\n\n\nOn pose \\(u_n = (-1)^n\\). Question préliminaire : la suite est-elle bornée ?\n\nMontrer que \\((u_n)\\) ne converge pas.\nExhiber deux sous-suites convergentes de limites différentes.\n\n\n\n\nCorrigé\nLa suite est bornée : \\(\\abs{u_n} = 1\\) pour tout \\(n\\).\n\nSi \\((u_n)\\) convergeait vers \\(\\ell\\), on aurait \\(\\abs{u_{n+1} - u_n} \\le \\abs{u_{n+1} - \\ell} + \\abs{\\ell - u_n}\\) pour tout \\(n\\), et ce majorant tendrait vers \\(0\\). Or \\(\\abs{u_{n+1} - u_n} = 2\\) pour tout \\(n\\)⁠ : c’est impossible, donc \\((u_n)\\) ne converge pas.\n\n\nPour tout \\(n\\), on a \\(u_{2n} = 1\\) et \\(u_{2n+1} = -1\\). Ces deux sous-suites sont constantes : la première converge vers \\(1\\), la seconde vers \\(-1\\).\n\n\n\n\n\nÉtudier une suite croissante\nCes deux exercices portent sur le Théorème 1.3.2 : le premier l’applique à une suite définie par récurrence, le second montre ce qui se passe sans majorant.\n\n\nExercice 1.4.3\n\n\nOn définit \\(u_0 = 0\\) et \\(u_{n+1} = \\sqrt{2 + u_n}\\). Indication : raisonner par récurrence.\n\nMontrer que \\(0 \\le u_n \\le 2\\) pour tout \\(n\\).\nMontrer que \\((u_n)\\) est croissante, puis qu’elle converge vers \\(2\\).\n\n\n\n\nCorrigé\n\n\nCourteComplète\n\n\nPar récurrence : on a \\(u_0 = 0\\) et, si \\(0 \\le u_n \\le 2\\), alors \\(\\sqrt{2} \\le u_{n+1} = \\sqrt{2 + u_n} \\le 2\\).\n\n\nOn raisonne par récurrence sur \\(n\\).\nInitialisation. On a \\(u_0 = 0\\), donc \\(0 \\le u_0 \\le 2\\).\nHérédité. Soit \\(n \\in \\N\\) tel que \\(0 \\le u_n \\le 2\\). Alors \\(2 \\le 2 + u_n \\le 4\\)⁠ : la racine est bien définie et, comme la fonction racine carrée est croissante, \\(\\sqrt{2} \\le u_{n+1} \\le 2\\). En particulier, \\(0 \\le u_{n+1} \\le 2\\).\nConclusion. Pour tout \\(n \\in \\N\\), \\(0 \\le u_n \\le 2\\).\n\n\n\n\n\n\nCourteComplète\n\n\nOn a \\(u_{n+1}^2 - u_n^2 = (2 - u_n)(1 + u_n) \\ge 0\\) et \\(u_n \\ge 0\\), donc \\((u_n)\\) est croissante. Majorée par \\(2\\), elle converge vers \\(\\ell \\in [0, 2]\\) d’après le Théorème 1.3.2. Par continuité, \\(\\ell = \\sqrt{2 + \\ell}\\), soit \\((\\ell - 2)(\\ell + 1) = 0\\)⁠ : \\(\\ell = 2\\).\n\n\nCroissance. Soit \\(n \\in \\N\\). Les réels \\(u_n\\) et \\(u_{n+1}\\) sont positifs, il suffit donc de comparer leurs carrés : \\[\nu_{n+1}^2 - u_n^2 = 2 + u_n - u_n^2 = (2 - u_n)(1 + u_n).\n\\] D’après la question 1, les deux facteurs sont positifs. Donc \\(u_{n+1}^2 \\ge u_n^2\\), puis \\(u_{n+1} \\ge u_n\\)⁠ : la suite est croissante.\nConvergence. La suite est croissante, et majorée par \\(2\\) d’après la question 1. D’après le Théorème 1.3.2, elle converge vers un réel \\(\\ell\\). Comme \\(0 \\le u_n \\le 2\\) pour tout \\(n\\), on a \\(0 \\le \\ell \\le 2\\).\nLimite. La suite \\((u_{n+1})\\) converge aussi vers \\(\\ell\\), et la fonction \\(x \\mapsto \\sqrt{2 + x}\\) est continue en \\(\\ell\\). En passant à la limite dans \\(u_{n+1} = \\sqrt{2 + u_n}\\), on obtient \\(\\ell = \\sqrt{2 + \\ell}\\), donc \\(\\ell^2 - \\ell - 2 = 0\\), c’est-à-dire \\((\\ell - 2)(\\ell + 1) = 0\\). Comme \\(\\ell \\ge 0\\), on a \\(\\ell = 2\\).\nLa suite \\((u_n)\\) converge donc vers \\(2\\). L’ordre des étapes compte : l’équation donne la valeur de la limite, mais seulement parce que l’on sait déjà qu’elle existe.\n\n\n\n\n\n\n\n\nExercice 1.4.4\n\n\nSoit \\((u_n)\\) une suite croissante qui n’est pas majorée. Montrer que \\(u_n \\to +\\infty\\).\n\n\n\nCorrigé\nSoit \\(A \\in \\R\\). La suite n’étant pas majorée, il existe \\(N\\) tel que \\(u_N &gt; A\\), et la croissance donne \\(u_n \\ge u_N &gt; A\\) pour tout \\(n \\ge N\\)⁠ : c’est la Définition 1.1.4. Avec le Théorème 1.3.2, une suite croissante a donc toujours une limite, finie ou non.",
+  "crumbs": [
+   "Cours",
+   "1 Suites réelles"
+  ],
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "td-1.html",
+  "href": "td-1.html",
+  "title": "TD 1 — Suites réelles",
+  "section": "",
+  "text": "",
+  "crumbs": [
+   "Travaux dirigés",
+   "TD 1 - Suites réelles"
+  ],
+  "support": {
+   "label": "TD",
+   "order": 1
+  }
+ },
+ {
+  "objectID": "td-1.html#sec:td1-convergence",
+  "href": "td-1.html#sec:td1-convergence",
+  "title": "TD 1 — Suites réelles",
+  "section": "1 Convergence",
+  "text": "1 Convergence\n\n\nExercice 1 (Exercice 1.4.1 du poly)\n\n\nMontrer à l’aide de la définition que la suite \\(u_n = \\frac{2n + 1}{n + 3}\\) converge, et préciser sa limite.\n\n\n\n\nExercice 2 (Exercice 1.4.2 du poly)\n\n\nOn pose \\(u_n = (-1)^n\\). Question préliminaire : la suite est-elle bornée ?\n\nMontrer que \\((u_n)\\) ne converge pas.\nExhiber deux sous-suites convergentes de limites différentes.",
+  "crumbs": [
+   "Travaux dirigés",
+   "TD 1 - Suites réelles"
+  ],
+  "support": {
+   "label": "TD",
+   "order": 1
+  }
+ },
+ {
+  "objectID": "td-1.html#sec:td1-monotones",
+  "href": "td-1.html#sec:td1-monotones",
+  "title": "TD 1 — Suites réelles",
+  "section": "2 Suites monotones",
+  "text": "2 Suites monotones\n\n\nExercice 3 (Exercice 1.4.3 du poly)\n\n\nOn définit \\(u_0 = 0\\) et \\(u_{n+1} = \\sqrt{2 + u_n}\\). Indication : raisonner par récurrence.\n\nMontrer que \\(0 \\le u_n \\le 2\\) pour tout \\(n\\).\nMontrer que \\((u_n)\\) est croissante, puis qu’elle converge vers \\(2\\).\n\n\n\n\nPour aller plus loin. Dans l’Exercice 3, le Théorème 1.3.2 du poly s’applique à une suite majorée. Sans majorant, l’Exercice 1.4.4 du poly montre qu’une suite croissante tend vers \\(+\\infty\\).",
+  "crumbs": [
+   "Travaux dirigés",
+   "TD 1 - Suites réelles"
+  ],
+  "support": {
+   "label": "TD",
+   "order": 1
+  }
+ },
+ {
+  "objectID": "tp-1-julia.html",
+  "href": "tp-1-julia.html",
+  "title": "TP 1 — Suites réelles en machine (Julia)",
+  "section": "",
+  "text": "using Printf\nusing Test",
+  "crumbs": [
+   "Travaux pratiques",
+   "TP 1 - Suites réelles en machine"
+  ],
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-julia.html#sec:tp1-rang",
+  "href": "tp-1-julia.html#sec:tp1-rang",
+  "title": "TP 1 — Suites réelles en machine (Julia)",
+  "section": "1 Le rang de la définition",
+  "text": "1 Le rang de la définition\nLa suite \\(u_n = \\frac{2n + 1}{n + 3}\\) converge vers \\(2\\) (TD 1). Pour \\(\\varepsilon &gt; 0\\), on cherche le plus petit rang \\(N\\) tel que \\(\\abs{u_N - 2} \\le \\varepsilon\\)⁠ : d’abord à la main pour trois valeurs de \\(\\varepsilon\\), puis en machine pour toutes.\n\n\nExercice 1\n\n\nSur feuille. Trouver \\(N\\) pour \\(\\varepsilon = 1\\), \\(\\varepsilon = \\frac{1}{2}\\) et \\(\\varepsilon = \\frac{1}{4}\\).\n\n\n\n\nExercice 2\n\n\nCompléter la fonction, en parcourant les termes un à un, sans la formule trouvée sur feuille. Le test qui suit reprend vos trois valeurs.\n\nu(n) = (2n + 1) / (n + 3)\n\n\"\"\"\n    rang(ε)\n\nLe plus petit entier n ≥ 0 tel que |u(n) - 2| ≤ ε, pour ε &gt; 0.\n\"\"\"\nfunction rang(ε)\n    # à compléter\n    return missing\nend;\n\n\n@testset \"rang\" begin\n    @test rang(1) == 2\n    @test rang(1/2) == 7\n    @test rang(1/4) == 17\nend;",
+  "crumbs": [
+   "Travaux pratiques",
+   "TP 1 - Suites réelles en machine"
+  ],
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-julia.html#sec:tp1-monotone",
+  "href": "tp-1-julia.html#sec:tp1-monotone",
+  "title": "TP 1 — Suites réelles en machine (Julia)",
+  "section": "2 La vitesse d’une suite monotone",
+  "text": "2 La vitesse d’une suite monotone\nLa suite \\(u_0 = 0\\), \\(u_{n+1} = \\sqrt{2 + u_n}\\) est croissante et majorée par \\(2\\)⁠ : elle converge vers \\(2\\) d’après le Théorème 1.3.2. Le théorème ne dit pas à quelle vitesse ; on la mesure.\n\n\nExercice 3\n\n\nLa cellule affiche l’écart \\(2 - u_n\\) pour les premiers termes. Par combien est-il divisé à chaque pas ? L’expliquer à partir de la relation de récurrence.\n\nlet v = 0.0\n    for n in 0:10\n        @printf(\"n = %2d   2 - u_n = %.2e\\n\", n, 2 - v)\n        v = sqrt(2 + v)\n    end\nend",
+  "crumbs": [
+   "Travaux pratiques",
+   "TP 1 - Suites réelles en machine"
+  ],
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-python.html",
+  "href": "tp-1-python.html",
+  "title": "TP 1 — Suites réelles en machine (Python)",
+  "section": "",
+  "text": "import math",
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-python.html#sec:tp1-rang",
+  "href": "tp-1-python.html#sec:tp1-rang",
+  "title": "TP 1 — Suites réelles en machine (Python)",
+  "section": "1 Le rang de la définition",
+  "text": "1 Le rang de la définition\nLa suite \\(u_n = \\frac{2n + 1}{n + 3}\\) converge vers \\(2\\) (TD 1). Pour \\(\\varepsilon &gt; 0\\), on cherche le plus petit rang \\(N\\) tel que \\(\\abs{u_N - 2} \\le \\varepsilon\\)⁠ : d’abord à la main pour trois valeurs de \\(\\varepsilon\\), puis en machine pour toutes.\n\n\nExercice 1\n\n\nSur feuille. Trouver \\(N\\) pour \\(\\varepsilon = 1\\), \\(\\varepsilon = \\frac{1}{2}\\) et \\(\\varepsilon = \\frac{1}{4}\\).\n\n\n\n\nExercice 2\n\n\nCompléter la fonction, en parcourant les termes un à un, sans la formule trouvée sur feuille. Le test qui suit reprend vos trois valeurs.\n\ndef u(n):\n    return (2 * n + 1) / (n + 3)\n\ndef rang(eps):\n    \"\"\"Le plus petit entier n &gt;= 0 tel que |u(n) - 2| &lt;= eps.\n\n    On suppose eps &gt; 0.\n    \"\"\"\n    # à compléter\n    return None\n\n\nassert rang(1) == 2\nassert rang(1/2) == 7\nassert rang(1/4) == 17\nprint(\"rang : les trois valeurs sont bonnes\")",
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-python.html#sec:tp1-monotone",
+  "href": "tp-1-python.html#sec:tp1-monotone",
+  "title": "TP 1 — Suites réelles en machine (Python)",
+  "section": "2 La vitesse d’une suite monotone",
+  "text": "2 La vitesse d’une suite monotone\nLa suite \\(u_0 = 0\\), \\(u_{n+1} = \\sqrt{2 + u_n}\\) est croissante et majorée par \\(2\\)⁠ : elle converge vers \\(2\\) d’après le Théorème 1.3.2. Le théorème ne dit pas à quelle vitesse ; on la mesure.\n\n\nExercice 3\n\n\nLa cellule affiche l’écart \\(2 - u_n\\) pour les premiers termes. Par combien est-il divisé à chaque pas ? L’expliquer à partir de la relation de récurrence.\n\nv = 0.0\nfor n in range(11):\n    print(f\"n = {n:2d}   2 - u_n = {2 - v:.2e}\")\n    v = math.sqrt(2 + v)",
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "exam-2026-2027-s1.html",
+  "href": "exam-2026-2027-s1.html",
+  "title": "Examen 2026-2027, session 1 — Suites réelles",
+  "section": "",
+  "text": "Examen 2026-2027, session 1\n\nSuites réelles\n\n\nDurée : 1 h 30\nDocuments : aucun\nCalculatrice : interdite\nBarème : 20 points\n\nLes trois exercices sont indépendants. Toute réponse doit être justifiée.\n\n\n\nExercice 1 (6 points)\n\n\nPour tout \\(n \\in \\N\\), on pose \\[\nu_n = 1 + \\frac{(-1)^n}{\\sqrt{n + 1}}.\n\\]\n\nMontrer, en revenant à la définition de la convergence, que \\((u_n)\\) converge vers \\(1\\).\n\nCorrigé\n(3 points) Calcul de l’écart. Pour tout \\(n \\in \\N\\), on a \\(\\abs{u_n - 1} = \\frac{\\abs{(-1)^n}}{\\sqrt{n + 1}} = \\frac{1}{\\sqrt{n + 1}}\\).\nChoix du rang. Soit \\(\\varepsilon &gt; 0\\). On choisit un entier \\(N \\in \\N\\) tel que \\(N \\ge \\frac{1}{\\varepsilon^2}\\). Pour tout \\(n \\ge N\\), on a \\(n + 1 \\ge \\frac{1}{\\varepsilon^2}\\), donc \\(\\sqrt{n + 1} \\ge \\frac{1}{\\varepsilon}\\), et \\[\n\\abs{u_n - 1} = \\frac{1}{\\sqrt{n + 1}} \\le \\varepsilon.\n\\]\nConclusion. Un tel rang \\(N\\) existe pour tout \\(\\varepsilon &gt; 0\\)⁠ : d’après la Définition 1.1.1 du poly, la suite \\((u_n)\\) converge vers \\(1\\).\n\n\nDéterminer le plus petit rang \\(N\\) tel que \\(\\abs{u_n - 1} \\le \\frac{1}{10}\\) pour tout \\(n \\ge N\\).\n\nCorrigé\n(1,5 point) Soit \\(n \\in \\N\\). Comme \\(\\abs{u_n - 1} = \\frac{1}{\\sqrt{n + 1}} &gt; 0\\), on a les équivalences \\[\n\\abs{u_n - 1} \\le \\frac{1}{10}\n\\iff \\sqrt{n + 1} \\ge 10\n\\iff n \\ge 99.\n\\] L’inégalité est donc vraie pour tout \\(n \\ge 99\\), et fausse pour \\(n = 98\\)⁠ : le plus petit rang est \\(N = 99\\).\n\n\nLa suite \\((u_n)\\) est-elle monotone ?\n\nCorrigé\n(1,5 point) Les termes de rang pair sont strictement supérieurs à \\(1\\), et ceux de rang impair strictement inférieurs à \\(1\\). En particulier, \\(u_0 &gt; u_1\\), donc la suite n’est pas croissante, et \\(u_1 &lt; u_2\\), donc elle n’est pas décroissante. La suite \\((u_n)\\) n’est pas monotone.\n\n\n\n\n\n\n\nExercice 2 (8 points)\n\n\nOn définit une suite par \\(u_0 = 2\\) et, pour tout \\(n \\in \\N\\), \\[\nu_{n+1} = \\frac{1}{2} \\left( u_n + \\frac{2}{u_n} \\right).\n\\]\n\nMontrer que la suite est bien définie et que \\(u_n \\ge \\sqrt{2}\\) pour tout \\(n\\). On pourra calculer \\(u_{n+1} - \\sqrt{2}\\).\n\nCorrigé\n(3 points) On montre par récurrence que, pour tout \\(n \\in \\N\\), le terme \\(u_n\\) est bien défini et \\(u_n \\ge \\sqrt{2}\\).\nInitialisation. On a \\(u_0 = 2 \\ge \\sqrt{2}\\).\nHérédité. Soit \\(n \\in \\N\\) tel que \\(u_n\\) est bien défini et \\(u_n \\ge \\sqrt{2}\\). Alors \\(u_n \\ne 0\\), donc \\(u_{n+1}\\) est bien défini. De plus, comme \\(u_n &gt; 0\\), \\[\nu_{n+1} - \\sqrt{2} = \\frac{u_n^2 - 2 \\sqrt{2}\\, u_n + 2}{2 u_n} = \\frac{(u_n - \\sqrt{2})^2}{2 u_n} \\ge 0,\n\\] c’est-à-dire \\(u_{n+1} \\ge \\sqrt{2}\\).\nConclusion. La suite est bien définie, et \\(u_n \\ge \\sqrt{2}\\) pour tout \\(n \\in \\N\\).\n\n\nMontrer que \\((u_n)\\) est décroissante.\n\nCorrigé\n(2 points) Soit \\(n \\in \\N\\). On a \\[\nu_{n+1} - u_n = \\frac{1}{2} \\left( \\frac{2}{u_n} - u_n \\right) = \\frac{2 - u_n^2}{2 u_n}.\n\\] D’après la question 1, \\(u_n \\ge \\sqrt{2} &gt; 0\\), donc \\(u_n^2 \\ge 2\\)⁠ : le numérateur est négatif ou nul, et le dénominateur strictement positif. Ainsi \\(u_{n+1} \\le u_n\\) pour tout \\(n \\in \\N\\)⁠ : la suite \\((u_n)\\) est décroissante.\n\n\nEn déduire que \\((u_n)\\) converge, et déterminer sa limite.\n\nCorrigé\n(3 points) Convergence. D’après les questions 1 et 2, la suite \\((u_n)\\) est décroissante et minorée par \\(\\sqrt{2}\\). La suite \\((-u_n)\\) est donc croissante et majorée par \\(-\\sqrt{2}\\)⁠ : elle converge d’après le Théorème 1.3.2 du poly. Par conséquent, \\((u_n)\\) converge aussi. On note \\(\\ell\\) sa limite.\nÉquation vérifiée par la limite. Pour tout \\(n \\in \\N\\), la relation de récurrence, multipliée par \\(2 u_n\\), donne \\[\n2 u_n u_{n+1} = u_n^2 + 2.\n\\] La suite \\((u_{n+1})\\) converge elle aussi vers \\(\\ell\\). D’après le Théorème 1.2.1 du poly, on obtient à la limite \\(2 \\ell^2 = \\ell^2 + 2\\), c’est-à-dire \\(\\ell^2 = 2\\).\nLimite. Comme \\(u_n \\ge \\sqrt{2}\\) pour tout \\(n\\), on a \\(\\ell \\ge \\sqrt{2} &gt; 0\\), ce qui exclut \\(\\ell = -\\sqrt{2}\\). La suite \\((u_n)\\) converge donc vers \\(\\sqrt{2}\\).\n\n\n\n\n\n\n\nExercice 3 (6 points)\n\n\nPour chacune des affirmations suivantes, dire si elle est vraie ou fausse, en donnant une démonstration ou un contre-exemple.\n\nSi \\((u_n)\\) converge et si \\((v_n)\\) diverge, alors \\((u_n + v_n)\\) diverge.\n\nCorrigé\n(2 points) Vrai. On raisonne par l’absurde : on suppose que \\((u_n + v_n)\\) converge. Pour tout \\(n \\in \\N\\), on a \\(v_n = (u_n + v_n) - u_n\\). Les suites \\((u_n + v_n)\\) et \\((u_n)\\) convergent, donc \\((v_n)\\) converge d’après le Théorème 1.2.1 du poly, ce qui contredit l’hypothèse. La suite \\((u_n + v_n)\\) diverge donc.\n\n\nSi \\((\\abs{u_n})\\) converge, alors \\((u_n)\\) converge.\n\nCorrigé\n(2 points) Faux. Contre-exemple : \\(u_n = (-1)^n\\) pour tout \\(n \\in \\N\\). La suite \\((\\abs{u_n})\\) est constante égale à \\(1\\), donc elle converge, alors que \\((u_n)\\) diverge.\n\n\nSi \\((u_n)\\) est croissante et si la sous-suite \\((u_{2n})\\) est majorée, alors \\((u_n)\\) converge.\n\nCorrigé\n(2 points) Vrai. Soit \\(M\\) un majorant de \\((u_{2n})\\). Pour tout \\(n \\in \\N\\), on a \\(n \\le 2n\\) et la suite \\((u_n)\\) est croissante, donc \\(u_n \\le u_{2n} \\le M\\). Ainsi \\((u_n)\\) est croissante et majorée par \\(M\\)⁠ : elle converge d’après le Théorème 1.3.2 du poly.",
+  "crumbs": [
+   "Examens",
+   "2026-2027, session 1"
+  ],
+  "support": {
+   "label": "Examen",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "activites.html",
+  "href": "activites.html",
+  "title": "Activités",
+  "section": "",
+  "text": "Le cours se lit sans elles. Elles servent à manipuler une définition, à se mettre au défi, à vérifier qu’on a compris.",
+  "crumbs": [
+   "Ressources",
+   "Activités"
+  ]
+ },
+ {
+  "objectID": "activites.html#chapitre-1.-suites-réelles",
+  "href": "activites.html#chapitre-1.-suites-réelles",
+  "title": "Activités",
+  "section": "Chapitre 1. Suites réelles",
+  "text": "Chapitre 1. Suites réelles\n\nAtelier ε–N\n\nManipuler · 5 min · Définition 1.1.1\nResserrer la bande autour de la limite, et voir pourquoi tous les termes doivent y rester.\n\n\nLe duel ε–N\n\nJouer · 10 min · Définition 1.1.1\nL’adversaire choisit ε, vous répondez N. Puis les rôles s’inversent.\n\n\nLe point sur les suites\n\nSe tester · 8 min · Théorème 1.3.2\nCinq questions sur tout le chapitre, une réponse expliquée à chaque fois, et ce qu’il faut relire.",
+  "crumbs": [
+   "Ressources",
+   "Activités"
+  ]
+ },
+ {
+  "objectID": "notations.html",
+  "href": "notations.html",
+  "title": "Notations",
+  "section": "",
+  "text": "Les notations ci-dessous sont fixées pour tout le cours : un même objet garde le même nom dans tout le texte.",
+  "crumbs": [
+   "Repères",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#ensembles",
+  "href": "notations.html#ensembles",
+  "title": "Notations",
+  "section": "Ensembles",
+  "text": "Ensembles\n\n\n\n\n\\(\\N\\)\nentiers naturels\n\n\n\\(\\R\\)\nnombres réels",
+  "crumbs": [
+   "Repères",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#suites",
+  "href": "notations.html#suites",
+  "title": "Notations",
+  "section": "Suites",
+  "text": "Suites\n\n\n\n\n\\((u_n)_{n \\in \\N}\\)\nsuite réelle indexée par \\(\\N\\)\n\n\n\\(u_n\\)\nterme de rang \\(n\\) de la suite",
+  "crumbs": [
+   "Repères",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#fonctions",
+  "href": "notations.html#fonctions",
+  "title": "Notations",
+  "section": "Fonctions",
+  "text": "Fonctions\n\n\n\n\n\\(\\abs{x}\\)\nvaleur absolue de \\(x\\)",
+  "crumbs": [
+   "Repères",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#convergence",
+  "href": "notations.html#convergence",
+  "title": "Notations",
+  "section": "Convergence",
+  "text": "Convergence\n\n\n\n\n\n\n\n\n\\(\\ell\\)\nlimite éventuelle de la suite\n\n\n\\(\\varepsilon\\)\nmarge positive arbitraire\n\n\n\\(N,\\ N_\\varepsilon\\)\nrang à partir duquel la suite reste proche de sa limite ; \\(N_\\varepsilon\\) souligne sa dépendance en \\(\\varepsilon\\)\n\n\n\\(\\sup_n u_n\\)\nborne supérieure des termes de la suite",
+  "crumbs": [
+   "Repères",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "bibliographie.html",
+  "href": "bibliographie.html",
+  "title": "Bibliographie",
+  "section": "",
+  "text": "[1] Understanding Analysis\nS. Abbott\n2e éd., Springer, 2015, DOI 10.1007/978-1-4939-2712-8\n\n\n[2] Principles of Mathematical Analysis\nW. Rudin\n3e éd., McGraw-Hill, 1976",
+  "crumbs": [
+   "Repères",
+   "Bibliographie"
+  ]
+ },
+ {
+  "objectID": "formalisation.html",
+  "href": "formalisation.html",
+  "title": "Formalisation",
+  "section": "",
+  "text": "Les énoncés ci-dessous sont formalisés en Lean : chacun a une version formelle, dont la preuve a été vérifiée par Lean v4.35.0 avec Mathlib v4.35.0 à la construction de ce site. Aucune preuve n’est laissée inachevée, et les seuls axiomes sont ceux de Lean : propext, Classical.choice, Quot.sound.\nLean vérifie les preuves, pas que l’énoncé formel dit la même chose que le texte. L’auteur ne relit pas systématiquement cette correspondance : comparer les deux est une bonne façon de contribuer.\nLa page REPRODUCE.md du dépôt public dit comment tout refaire sur sa machine.",
+  "crumbs": [
+   "Repères",
+   "Formalisation"
+  ]
+ },
+ {
+  "objectID": "formalisation.html#suites-réelles",
+  "href": "formalisation.html#suites-réelles",
+  "title": "Formalisation",
+  "section": "1 Suites réelles",
+  "text": "1 Suites réelles\nÉnoncés formalisés : 2 sur 7.\n\n\n\n\nÉnoncé\nLean\nÉtat\n\n\n\n\nThéorème 1.1.2 (Unicité de la limite)\nSuites.limite_unique\nVérifié\n\n\nThéorème 1.3.2 (Limite monotone)\nSuites.monotone_bornee_converge\nVérifié\n\n\nModèle : Théorème 1.3.2 (Une suite homographique)\nSuites.homographique_croissante_majoree, Suites.homographique_converge\nVérifié\n\n\nModèle : Théorème 1.3.2 (Une suite constante (cas limite))\nSuites.constante_modele\nVérifié\n\n\nContre-modèle, sans « croissante » : Théorème 1.3.2 (Une suite majorée qui ne converge pas)\nSuites.alternee_diverge\nVérifié\n\n\nContre-modèle, sans « majorée » : Théorème 1.3.2 (La suite des entiers)\nSuites.id_croissante_diverge\nVérifié\n\n\n\n\nPour chaque hypothèse, le contre-modèle qui montre qu’elle ne se retire pas.\n\n\n\n\nÉnoncé\nHypothèse\nContre-modèle\n\n\n\n\nThéorème 1.3.2\ncroissante\nUne suite majorée qui ne converge pas\n\n\nThéorème 1.3.2\nmajorée\nLa suite des entiers\n\n\n\n\nCe travail est ouvert et il évolue. Vous pouvez le relire, refaire ses preuves et relancer ses calculs. Une erreur, un oubli, un résultat que vous n’arrivez pas à reproduire ? Ouvrez une issue : même un doute ou une question est utile.",
+  "crumbs": [
+   "Repères",
+   "Formalisation"
+  ]
+ },
+ {
+  "objectID": "journal.html",
+  "href": "journal.html",
+  "title": "Journal des versions",
+  "section": "",
+  "text": "Ce qui change d’une version du cours à la suivante, pour les étudiants. Les versions 0.x sont celles de la construction du cours ; la version 1.0 est la première complète, puis une version par rentrée.",
+  "crumbs": [
+   "À propos",
+   "Journal des versions"
+  ]
+ },
+ {
+  "objectID": "journal.html#section",
+  "href": "journal.html#section",
+  "title": "Journal des versions",
+  "section": "0.1.0",
+  "text": "0.1.0\nPremière version publiée du cours. Rien n’a été imprimé avant : il n’y a rien à corriger sur une ancienne feuille.\n\nLe chapitre Suites réelles, le TD 1 et le TP 1 (Julia et Python), en ligne et en PDF.\nUn examen d’exemple sur les suites réelles, avec son corrigé, en ligne et en PDF.",
+  "crumbs": [
+   "À propos",
+   "Journal des versions"
+  ]
+ },
+ {
+  "objectID": "apropos.html",
+  "href": "apropos.html",
+  "title": "Comment ce cours est fait",
+  "section": "",
+  "text": "",
+  "crumbs": [
+   "À propos",
+   "Comment ce cours est fait"
+  ]
+ },
+ {
+  "objectID": "apropos.html#les-règles-suivies",
+  "href": "apropos.html#les-règles-suivies",
+  "title": "Comment ce cours est fait",
+  "section": "Les règles suivies",
+  "text": "Les règles suivies\nCe cours est écrit selon des conventions de rédaction ouvertes et composé avec un template ouvert, tous deux épinglés en version :\n\nconventions de rédaction : v3.2.0\ntemplate de composition : v1.26.1",
+  "crumbs": [
+   "À propos",
+   "Comment ce cours est fait"
+  ]
+ },
+ {
+  "objectID": "apropos.html#comment-il-est-écrit",
+  "href": "apropos.html#comment-il-est-écrit",
+  "title": "Comment ce cours est fait",
+  "section": "Comment il est écrit",
+  "text": "Comment il est écrit\nLa rédaction et les relectures sont menées avec l’assistance d’un agent conversationnel. L’auteur décide de ce qui est intégré, mais il ne relit pas chaque modification dans le détail. La page « Comment ce cours est fait » des conventions dit quelles règles sont suivies, comment se font les relectures et quelle est la place de l’agent.",
+  "crumbs": [
+   "À propos",
+   "Comment ce cours est fait"
+  ]
+ },
+ {
+  "objectID": "apropos.html#le-dépôt",
+  "href": "apropos.html#le-dépôt",
+  "title": "Comment ce cours est fait",
+  "section": "Le dépôt",
+  "text": "Le dépôt\nLe dépôt public ocourses/demo-course contient de quoi lire, vérifier et refaire ce travail. Les sources du texte n’y sont pas : le texte est en entier dans le PDF et sur le site.",
+  "crumbs": [
+   "À propos",
+   "Comment ce cours est fait"
+  ]
+ },
+ {
+  "objectID": "apropos.html#vérifier-et-contribuer",
+  "href": "apropos.html#vérifier-et-contribuer",
+  "title": "Comment ce cours est fait",
+  "section": "Vérifier et contribuer",
+  "text": "Vérifier et contribuer\nPlusieurs moyens augmentent la confiance dans ce que ce travail affirme, et aucun ne suffit seul :\n\nles démonstrations rédigées, que l’on peut relire et refaire ;\npour une partie des énoncés, une preuve en Lean, vérifiée par ordinateur (page Formalisation) ;\ndes modèles, qui vérifient les hypothèses d’un énoncé, et des contre-modèles, qui montrent qu’on ne peut pas retirer l’une d’elles ;\ndes calculs que l’on peut relancer, dans les travaux pratiques.\n\nLean vérifie les preuves, pas que l’énoncé formel dit la même chose que le texte. L’auteur ne relit pas systématiquement cette correspondance : comparer les deux est une bonne façon de contribuer.\nLa page REPRODUCE.md du dépôt public dit comment tout refaire sur sa machine.\nCe travail est ouvert et il évolue. Vous pouvez le relire, refaire ses preuves et relancer ses calculs. Une erreur, un oubli, un résultat que vous n’arrivez pas à reproduire ? Ouvrez une issue : même un doute ou une question est utile.\nCe cours est une démonstration : un seul chapitre, court, qui montre ce que la chaîne décrite ici sait produire. Ce n’est pas un support d’enseignement.",
+  "crumbs": [
+   "À propos",
+   "Comment ce cours est fait"
+  ]
+ },
+ {
+  "objectID": "ocots-statement:def:convergence",
+  "href": "chap-suites.html#def:convergence",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Définition 1.1.1 — Suite convergente",
+  "text": "<span hidden>définition de suite convergente</span>Suite convergente",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:rem:complexes",
+  "href": "chap-suites.html#rem:complexes",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Remarque 1.1.1",
+  "text": "Remarque 1.1.1",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:thm:unicite",
+  "href": "chap-suites.html#thm:unicite",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Théorème 1.1.2 — Unicité de la limite",
+  "text": "<span hidden>théorème de unicité de la limite</span>Unicité de la limite",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:prop:bornee",
+  "href": "chap-suites.html#prop:bornee",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Proposition 1.1.3",
+  "text": "Proposition 1.1.3",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:def:infini",
+  "href": "chap-suites.html#def:infini",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Définition 1.1.4 — Limite infinie",
+  "text": "<span hidden>définition de limite infinie</span>Limite infinie",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:thm:operations",
+  "href": "chap-suites.html#thm:operations",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Théorème 1.2.1 — Opérations sur les limites",
+  "text": "<span hidden>théorème de opérations sur les limites</span>Opérations sur les limites",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:inverse",
+  "href": "chap-suites.html#exa:inverse",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Exemple 1.2.1 — Une première limite",
+  "text": "<span hidden>exemple de une première limite</span>Une première limite",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:def:croissante",
+  "href": "chap-suites.html#def:croissante",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Définition 1.3.1 — Suite croissante",
+  "text": "<span hidden>définition de suite croissante</span>Suite croissante",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:thm:monotone",
+  "href": "chap-suites.html#thm:monotone",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Théorème 1.3.2 — Limite monotone",
+  "text": "<span hidden>théorème de limite monotone</span>Limite monotone",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:alternee",
+  "href": "chap-suites.html#exa:alternee",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Exemple 1.3.1 — Une suite majorée qui ne converge pas",
+  "text": "<span hidden>exemple de une suite majorée qui ne converge pas</span>Une suite majorée qui ne converge pas",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:entiers",
+  "href": "chap-suites.html#exa:entiers",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Contre-modèle, sans « majorée » (Théorème 1.3.2) — La suite des entiers",
+  "text": "La suite des entiers",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:homographique",
+  "href": "chap-suites.html#exa:homographique",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Modèle (Théorème 1.3.2) — Une suite homographique",
+  "text": "Une suite homographique",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:constante",
+  "href": "chap-suites.html#exa:constante",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Modèle (Théorème 1.3.2) — Une suite constante (cas limite)",
+  "text": "Une suite constante (cas limite)",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:definition",
+  "href": "chap-suites.html#exo:definition",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Exercice 1.4.1",
+  "text": "Exercice 1.4.1",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:alternee",
+  "href": "chap-suites.html#exo:alternee",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Exercice 1.4.2",
+  "text": "Exercice 1.4.2",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:racine",
+  "href": "chap-suites.html#exo:racine",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Exercice 1.4.3",
+  "text": "Exercice 1.4.3",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:non-majoree",
+  "href": "chap-suites.html#exo:non-majoree",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Exercice 1.4.4",
+  "text": "Exercice 1.4.4",
+  "rank": 2,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:tp1-feuille",
+  "href": "tp-1-julia.html#exo:tp1-feuille",
+  "title": "TP 1 — Suites réelles en machine (Julia)",
+  "section": "Exercice 1",
+  "text": "Exercice 1",
+  "rank": 2,
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:tp1-rang",
+  "href": "tp-1-julia.html#exo:tp1-rang",
+  "title": "TP 1 — Suites réelles en machine (Julia)",
+  "section": "Exercice 2",
+  "text": "Exercice 2",
+  "rank": 2,
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:tp1-racine",
+  "href": "tp-1-julia.html#exo:tp1-racine",
+  "title": "TP 1 — Suites réelles en machine (Julia)",
+  "section": "Exercice 3",
+  "text": "Exercice 3",
+  "rank": 2,
+  "support": {
+   "label": "TP",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:exam-definition",
+  "href": "exam-2026-2027-s1.html#exo:exam-definition",
+  "title": "Examen 2026-2027, session 1 — Suites réelles",
+  "section": "Exercice 1",
+  "text": "Exercice 1",
+  "rank": 2,
+  "support": {
+   "label": "Examen",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:exam-recurrence",
+  "href": "exam-2026-2027-s1.html#exo:exam-recurrence",
+  "title": "Examen 2026-2027, session 1 — Suites réelles",
+  "section": "Exercice 2",
+  "text": "Exercice 2",
+  "rank": 2,
+  "support": {
+   "label": "Examen",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:exam-vrai-faux",
+  "href": "exam-2026-2027-s1.html#exo:exam-vrai-faux",
+  "title": "Examen 2026-2027, session 1 — Suites réelles",
+  "section": "Exercice 3",
+  "text": "Exercice 3",
+  "rank": 2,
+  "support": {
+   "label": "Examen",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "ocots-index:2",
+  "href": "chap-suites.html#idx-2",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Suite stationnaire — Section 1.1",
+  "text": "Suite stationnaire",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:3",
+  "href": "chap-suites.html#thm:unicite",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Limite, unicité — Théorème 1.1.2",
+  "text": "<span hidden>unicite</span>Limite, unicité",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:4",
+  "href": "chap-suites.html#prop:bornee",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Suite bornée — Proposition 1.1.3",
+  "text": "<span hidden>Suite bornee</span>Suite bornée",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:5",
+  "href": "chap-suites.html#def:infini",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Limite, infinie — Définition 1.1.4",
+  "text": "Limite, infinie",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:6",
+  "href": "chap-suites.html#idx-6",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Borne supérieure — Section 1.3",
+  "text": "<span hidden>supremum, plus petit majorant, Borne superieure</span>Borne supérieure",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:8",
+  "href": "chap-suites.html#thm:monotone",
+  "title": "Chapitre 1 — Suites réelles",
+  "section": "Suite majorée — Théorème 1.3.2",
+  "text": "<span hidden>Suite majoree</span>Suite majorée",
+  "rank": 0,
+  "support": {
+   "label": "Cours",
+   "order": 0
+  }
+ }
+]

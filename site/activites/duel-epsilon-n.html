@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le duel ε–N · Suites réelles</title>
+  <link rel="stylesheet" href="../ocots-style/vitepress/ocots-tokens.css">
+  <link rel="stylesheet" href="../site-kit/css/theme-ocots.css">
+  <link rel="stylesheet" href="../site-kit/css/style.css">
+  <link rel="stylesheet" href="../site-kit/css/etapes.css">
+  <link rel="stylesheet" href="activites.css">
+  <script type="module" src="../ocots-style/assets/ocots-activity.js"></script>
+  <script type="module" src="duel.js"></script>
+</head>
+<body>
+  <header class="entete entete-barre">
+    <div>
+      <p class="fil"><a class="retour" href="../chap-suites.html#activite-duel-epsilon-n">← Retour au cours</a><span class="fil-theme">Jouer · Suites réelles, définition 1.1.1</span></p>
+      <h1>Le duel ε–N</h1>
+    </div>
+    <div class="entete-actions"><button id="recommencer" class="bouton-lien" type="button">↺ Recommencer</button></div>
+  </header>
+  <noscript><p class="carte">Cette page demande JavaScript.</p></noscript>
+  <main class="en-etapes duel">
+    <ol id="tours" class="etapes" aria-label="Les tours"></ol>
+    <section class="carte plateau" aria-label="Le tour en cours">
+      <div class="replique"><span class="qui">L’adversaire</span><p id="adversaire" class="dit"></p></div>
+      <form id="joueur" class="replique joueur"><span class="qui">Vous</span><div id="coup" class="dit"></div></form>
+    </section>
+    <section id="arbitre" class="carte arbitre" role="status"></section>
+    <section id="vue-termes" class="carte">
+      <p class="legende-points"><span><i class="pastille point reste"></i>dans la bande, à partir du rang N</span><span><i class="pastille point fautif"></i>le contre-exemple</span><span><i class="pastille croix"></i>les autres termes</span></p>
+    </section>
+  </main>
+</body>
+</html>

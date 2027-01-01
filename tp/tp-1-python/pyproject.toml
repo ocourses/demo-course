@@ -1,0 +1,15 @@
+# L'environnement Python du TP. Après une modification : ./build lock, qui écrit uv.lock.
+[project]
+name = "tp1"
+version = "0"
+requires-python = ">=3.11"
+# ce qu'importe le notebook : rien, hors de la bibliothèque standard
+dependencies = []
+
+# ce qu'il faut pour exécuter le notebook (Quarto, VS Code), absent du requirements.txt généré :
+# Binder, Colab et JupyterLab l'ont déjà
+[dependency-groups]
+dev = ["ipykernel", "jupyter"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The ε–N workshop · Real sequences</title>
+  <link rel="stylesheet" href="../ocots-style/vitepress/ocots-tokens.css">
+  <link rel="stylesheet" href="../site-kit/css/theme-ocots.css">
+  <link rel="stylesheet" href="../site-kit/css/style.css">
+  <link rel="stylesheet" href="activites.css">
+  <script type="module" src="../ocots-style/assets/ocots-activity.js"></script>
+  <script type="module" src="atelier.js"></script>
+</head>
+<body class="page-illustration">
+  <header class="entete entete-barre">
+    <div>
+      <p class="fil"><a class="retour" href="../chap-suites.html#activite-atelier-epsilon-n">← Back to the course</a><span class="fil-theme">Manipulate · Real sequences, definition 1.1.1</span></p>
+      <h1>The ε–N workshop</h1>
+    </div>
+    <div class="entete-actions"><button id="defaut" class="bouton-lien" type="button" title="Go back to the initial settings">↺ Reset</button></div>
+  </header>
+  <noscript><p class="carte">This page needs JavaScript.</p></noscript>
+  <div class="illustration">
+    <aside class="illustration-texte">
+      <section class="carte carte-onglets">
+        <div class="onglets" role="tablist" data-groupe="atelier" aria-label="Resources of the activity">
+          <button type="button" role="tab" data-onglet="essais" id="onglet-essais" aria-controls="panneau-essais">To try</button>
+          <button type="button" role="tab" data-onglet="cours" id="onglet-cours" aria-controls="panneau-cours">What the course says</button>
+        </div>
+        <div role="tabpanel" data-groupe="atelier" data-panneau="essais" id="panneau-essais" aria-labelledby="onglet-essais">
+          <div id="essais" class="liste-essais"><p id="essai-texte" role="status"></p></div>
+        </div>
+        <div role="tabpanel" data-groupe="atelier" data-panneau="cours" id="panneau-cours" aria-labelledby="onglet-cours" class="rappel" hidden>
+          <p>A real sequence $(u_n)$ **converges** to $\ell \in \mathbb{R}$ if, for every $\varepsilon &gt; 0$, there is an $N \in \mathbb{N}$ such that, for every $n \ge N$, $|u_n - \ell| \le \varepsilon$.</p>
+          <p><a href="../chap-suites.html#def:convergence" target="_top">The definition in the course</a></p>
+        </div>
+      </section>
+    </aside>
+    <main class="illustration-zone">
+      <section class="carte reglages" aria-label="Settings">
+        <div id="choix"></div>
+        <div class="champs"><div id="reglage-eps"></div><div id="reglage-l"></div></div>
+        <div class="zone-verdict"><p id="verdict" class="verdict" role="status"></p></div>
+      </section>
+      <section id="vue-termes" class="carte principale">
+        <p class="legende-points"><span><i class="pastille point reste"></i>in the band for good</span><span><i class="pastille cercle reste"></i>in the band, but a later term leaves it</span><span><i class="pastille croix"></i>outside the band</span></p>
+      </section>
+      <section id="vue-ecarts" class="carte">
+        <p class="legende-points"><span>The distance $|u_n - \ell|$, on a logarithmic scale</span></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
