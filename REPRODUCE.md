@@ -2,7 +2,7 @@
 
 Comment refaire sur votre machine ce que ce travail affirme : ses preuves en Lean, ses calculs. `./reproduce` ne fait que lancer les commandes ci-dessous : on peut faire la même chose à la main. Chaque bloc de commandes part de la racine du dépôt.
 
-**Version 0.1.0**
+**Version 0.1.1**
 
 ## Tout d'un coup
 
@@ -58,13 +58,13 @@ lake env lean ../reproduction/check.lean
 
 ```bash
 julia +1.12.7 --project=tp/tp-1-julia -e 'using Pkg; Pkg.instantiate()'
-julia +1.12.7 --project=tp/tp-1-julia reproduction/tp-1-julia.jl
+julia +1.12.7 --project=tp/tp-1-julia -e 'ex = Meta.parseall(read(ARGS[1], String)); bad = filter(a -> a isa Expr && a.head in (:error, :incomplete), ex.args); isempty(bad) || (foreach(println, bad); exit(1))' reproduction/tp-1-julia.jl
 python3 -m venv reproduction/.venv/tp-1-python
 reproduction/.venv/tp-1-python/bin/python -m pip install -r tp/tp-1-python/requirements.txt
-reproduction/.venv/tp-1-python/bin/python reproduction/tp-1-python.py
+reproduction/.venv/tp-1-python/bin/python -c 'import ast, sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' reproduction/tp-1-python.py
 ```
 
-**Ce qu'on doit obtenir.** Chaque script va jusqu'au bout sans erreur. Aucune valeur n'est comparée : les notebooks sont publiés sans ce que l'étudiant doit écrire, sauf si leurs corrigés sont publiés.
+**Ce qu'on doit obtenir.** Chaque script va jusqu'au bout sans erreur. Aucune valeur n'est comparée. Les notebooks sont publiés sans ce que l'étudiant doit écrire, sauf si leurs corrigés sont publiés : le script d'un tel TP n'est pas exécuté, mais ses paquets s'installent et son code se charge, c'est-à-dire qu'il se lit sans erreur de syntaxe.
 
 **Durée et taille.** Mesuré le 2026-12-22 (macOS, Apple Silicon) : 4 s en tout.
 

@@ -2,7 +2,7 @@
 
 How to redo on your machine what this work claims: its proofs in Lean, its computations. `./reproduce` only runs the commands below: you can do the same by hand. Every block of commands starts from the root of this repository.
 
-**Version 0.1.0**
+**Version 0.1.1**
 
 ## Everything at once
 
@@ -58,13 +58,13 @@ lake env lean ../reproduction/check.lean
 
 ```bash
 julia +1.12.7 --project=tp/tp-1-julia -e 'using Pkg; Pkg.instantiate()'
-julia +1.12.7 --project=tp/tp-1-julia reproduction/tp-1-julia.jl
+julia +1.12.7 --project=tp/tp-1-julia -e 'ex = Meta.parseall(read(ARGS[1], String)); bad = filter(a -> a isa Expr && a.head in (:error, :incomplete), ex.args); isempty(bad) || (foreach(println, bad); exit(1))' reproduction/tp-1-julia.jl
 python3 -m venv reproduction/.venv/tp-1-python
 reproduction/.venv/tp-1-python/bin/python -m pip install -r tp/tp-1-python/requirements.txt
-reproduction/.venv/tp-1-python/bin/python reproduction/tp-1-python.py
+reproduction/.venv/tp-1-python/bin/python -c 'import ast, sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' reproduction/tp-1-python.py
 ```
 
-**What you should get.** Each script runs to its end without an error. No value is compared: the notebooks are published with what the student has to write left out, unless their solutions are published.
+**What you should get.** Each script runs to its end without an error. No value is compared. The notebooks are published with what the student has to write left out, unless their solutions are published: the script of such a practical work is not run, but its packages are installed and its code loads, that is, it is read without a syntax error.
 
 **Time and size.** Measured on 2026-12-22 (macOS, Apple Silicon): 4 s in all.
 
