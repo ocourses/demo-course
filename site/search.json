@@ -4,7 +4,7 @@
   "href": "index.html",
   "title": "Suites réelles",
   "section": "",
-  "text": "Version 0.1.1 · année 2026-2027 · journal des versions\n\n\nQue veut dire « s’approcher d’une limite » ? On part de la définition de la convergence, on en tire les premières propriétés, puis on apprend à prouver qu’une limite existe sans savoir la calculer.\n\n\nCommencer le cours Polycopié Transparents\n\nLes transparents en PDF : 16:9 · 4:3\n\n\n\n\nChapitre 1\nSuites réelles\nUne méthode numérique donne une valeur approchée, puis une autre, puis une autre.\n\n\n\n\n\nTD 1\nSuites réelles\nLe but de ce TD est de manipuler la Définition 1.1.1 : montrer qu’une suite converge en revenant à la définition, montrer qu’une suite diverge, puis utiliser le Théorème 1.3.2 pour une suite définie par récurrence.\nÉnoncé (PDF)\n\n\n\n\n\nTP 1\nSuites réelles en machine\nÀ la fin de ce TP, vous savez : calculer en machine le rang \\(N\\) de la Définition 1.1.1, et le contrôler par un calcul à la main ; mesurer la vitesse à laquelle une suite approche sa limite.\nJulia · Python\n\n\n\n\nCe travail est ouvert et il évolue. Vous pouvez le relire, refaire ses preuves et relancer ses calculs. Une erreur, un oubli, un résultat que vous n’arrivez pas à reproduire ? Ouvrez une issue : même un doute ou une question est utile."
+  "text": "Version 0.1.2 · année 2026-2027 · journal des versions\n\n\nQue veut dire « s’approcher d’une limite » ? On part de la définition de la convergence, on en tire les premières propriétés, puis on apprend à prouver qu’une limite existe sans savoir la calculer.\n\n\nCommencer le cours Polycopié Transparents\n\nLes transparents en PDF : 16:9 · 4:3\n\n\n\n\nChapitre 1\nSuites réelles\nUne méthode numérique donne une valeur approchée, puis une autre, puis une autre.\n\n\n\n\n\nTD 1\nSuites réelles\nLe but de ce TD est de manipuler la Définition 1.1.1 : montrer qu’une suite converge en revenant à la définition, montrer qu’une suite diverge, puis utiliser le Théorème 1.3.2 pour une suite définie par récurrence.\nÉnoncé (PDF)\n\n\n\n\n\nTP 1\nSuites réelles en machine\nÀ la fin de ce TP, vous savez : calculer en machine le rang \\(N\\) de la Définition 1.1.1, et le contrôler par un calcul à la main ; mesurer la vitesse à laquelle une suite approche sa limite.\nJulia · Python\n\n\n\n\nCe travail est ouvert et il évolue. Vous pouvez le relire, refaire ses preuves et relancer ses calculs. Une erreur, un oubli, un résultat que vous n’arrivez pas à reproduire ? Ouvrez une issue : même un doute ou une question est utile."
  },
  {
   "objectID": "chap-suites.html",
@@ -344,8 +344,8 @@
   "objectID": "journal.html#section",
   "href": "journal.html#section",
   "title": "Journal des versions",
-  "section": "0.1.1",
-  "text": "0.1.1\n\nDépôt public, script ./reproduce : pour un TP dont les corrigés ne sont pas publiés, le script n’exécute plus le code à compléter (ses tests échouaient). Il installe les paquets et vérifie que le code se charge ; le bilan le dit. Si vous avez lancé ./reproduce avec la version 0.1.0 et vu un échec sur tp-1-julia, relancez-le : il passe. Le contenu du cours, du TD, du TP et de l’examen ne change pas.",
+  "section": "0.1.2",
+  "text": "0.1.2\n\nTP 1 en Python : le notebook et son archive ne contiennent plus, dans leurs informations techniques, un chemin de l’ordinateur de l’auteur. Rien n’a changé dans l’énoncé, les cellules ou les consignes ; il n’y a rien à corriger sur une copie déjà téléchargée.",
   "crumbs": [
    "À propos",
    "Journal des versions"
@@ -354,6 +354,17 @@
  {
   "objectID": "journal.html#section-1",
   "href": "journal.html#section-1",
+  "title": "Journal des versions",
+  "section": "0.1.1",
+  "text": "0.1.1\n\nDépôt public, script ./reproduce : pour un TP dont les corrigés ne sont pas publiés, le script n’exécute plus le code à compléter (ses tests échouaient). Il installe les paquets et vérifie que le code se charge ; le bilan le dit. Si vous avez lancé ./reproduce avec la version 0.1.0 et vu un échec sur tp-1-julia, relancez-le : il passe. Le contenu du cours, du TD, du TP et de l’examen ne change pas.",
+  "crumbs": [
+   "À propos",
+   "Journal des versions"
+  ]
+ },
+ {
+  "objectID": "journal.html#section-2",
+  "href": "journal.html#section-2",
   "title": "Journal des versions",
   "section": "0.1.0",
   "text": "0.1.0\nPremière version publiée du cours. Rien n’a été imprimé avant : il n’y a rien à corriger sur une ancienne feuille.\n\nLe chapitre Suites réelles, le TD 1 et le TP 1 (Julia et Python), en ligne et en PDF.\nUn examen d’exemple sur les suites réelles, avec son corrigé, en ligne et en PDF.",

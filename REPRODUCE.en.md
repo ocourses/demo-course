@@ -2,7 +2,7 @@
 
 How to redo on your machine what this work claims: its proofs in Lean, its computations. `./reproduce` only runs the commands below: you can do the same by hand. Every block of commands starts from the root of this repository.
 
-**Version 0.1.1**
+**Version 0.1.2**
 
 ## Everything at once
 
