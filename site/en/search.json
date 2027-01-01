@@ -1,0 +1,757 @@
+[
+ {
+  "objectID": "index.html",
+  "href": "index.html",
+  "title": "Real sequences",
+  "section": "",
+  "text": "Version 0.1.0 · year 2026-2027 · changelog\n\n\nWhat does it mean to “get close to a limit”? We start from the definition of convergence, derive its first properties, then learn to prove that a limit exists without knowing how to compute it.\n\n\nStart the course Lecture notes Slides\n\nThe slides in PDF: 16:9 · 4:3\n\n\n\n\nChapter 1\nReal sequences\nA numerical method gives an approximate value, then another, then another.\n\n\n\n\n\nTutorial 1\nReal sequences\nThe aim of this tutorial is to work with Definition 1.1.1: show that a sequence converges by going back to the definition, show that a sequence diverges, then use Theorem 1.3.2 for a sequence defined by recursion.\nStatement (PDF)\n\n\n\n\n\nPractical 1\nReal sequences by computer\nAt the end of this practical work, you can: compute the index \\(N\\) of Definition 1.1.1 by computer, and check it with a calculation by hand; measure how fast a sequence approaches its limit.\nJulia · Python\n\n\n\n\nThis work is open and evolves. You can read it, redo its proofs and run its computations again. Found an error, a gap, a result you cannot reproduce? Open an issue: even a doubt or a question helps."
+ },
+ {
+  "objectID": "chap-suites.html",
+  "href": "chap-suites.html",
+  "title": "Chapter 1 — Real sequences",
+  "section": "",
+  "text": "A numerical method gives an approximate value, then another, then another. Do they approach the solution? We give this question a precise meaning with the definition of convergence, then we establish the first properties of convergent sequences. Finally, we prove the monotone convergence theorem, which guarantees that a limit exists without computing it.\nWe assume that the least upper bound of a subset of \\(\\R\\) is known. Another account of these results is given in [1, chap. 2] and [2, chap. 3].",
+  "crumbs": [
+   "Course",
+   "1 Real sequences"
+  ],
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:convergence",
+  "href": "chap-suites.html#sec:convergence",
+  "title": "Chapter 1 — Real sequences",
+  "section": "1.1 Convergence",
+  "text": "1.1 Convergence\nTo say that a sequence gets as close as we like to a real number, we must quantify “as close” and “from some index on”.\n\n\nDefinition 1.1.1 Convergent sequence\n\n\nA real sequence \\((u_n)_{n \\in \\N}\\) converges to \\(\\ell \\in \\R\\) if \\[\n\\forall \\varepsilon &gt; 0,\\ \\exists N \\in \\N,\\ \\forall n \\ge N,\\quad \\abs{u_n - \\ell} \\le \\varepsilon.\n\\]\n\n\nFigure 1.1 shows the definition at work: once \\(\\varepsilon\\) is chosen, the terms end up in the band \\([\\ell - \\varepsilon, \\ell + \\varepsilon]\\) and never leave it.\n\n\n\nimport { animation, format, colours } from \"./ocots-style/assets/ocots-interactive.js\"\n\nconvergence = {\n  const last = 60, limit = 2, epsilons = [1, 0.5, 0.25, 0.1];\n  const terms = Array.from({ length: last + 1 }, (_, n) =&gt; ({ n, u: (2 * n + 1) / (n + 3) }));\n  // l'arrondi des flottants : 5/0.1 - 3 ne doit pas donner 48\n  const ranks = epsilons.map((eps) =&gt; Math.max(0, Math.ceil(5 / eps - 3 - 1e-9)));\n  const french = document.documentElement.lang.startsWith(\"fr\");\n  const number = (x) =&gt; french ? format(x, 2).replace(\".\", \",\") : format(x, 2);\n\n  // les temps, en secondes : placer la bande, faire arriver les termes, laisser lire ; à la fin,\n  // laisser lire le tableau entier avant de recommencer\n  const band = 1, arrival = 3.2, reading = 1.2, end = 2.5;\n  const turn = band + arrival + reading;\n  let shown = \"\";\n\n  const draw = (t) =&gt; {\n    const k = Math.min(Math.floor(t / turn), epsilons.length - 1);\n    const s = t - k * turn;\n    const moving = Math.min(s / band, 1);\n    const from = k ? epsilons[k - 1] : epsilons[0];\n    const eps = from + (epsilons[k] - from) * moving;\n    const opacity = 0.15 * (k ? 1 : moving);\n    const seen = Math.floor(Math.min(Math.max((s - band) / arrival, 0), 1) * terms.length);\n    const N = ranks[k];\n    const done = k + (seen === terms.length ? 1 : 0);  // les colonnes remplies du tableau\n    const c = colours(\"series-1\", \"series-2\", \"series-ink\");\n    const state = [eps, opacity, seen, done, c[\"series-ink\"]].join();\n    if (state === shown) return null;\n    shown = state;\n    const plot = Plot.plot({\n      width: 640, height: 290,\n      style: { background: \"transparent\", color: c[\"series-ink\"] },\n      x: { domain: [-0.5, last + 0.5], label: \"n\", grid: true },\n      y: { domain: [0, 3.1], label: \"u_n\", grid: true },\n      marks: [\n        Plot.rect([0], { x1: -0.5, x2: last + 0.5, y1: limit - eps, y2: limit + eps,\n          fill: c[\"series-2\"], fillOpacity: opacity }),\n        Plot.ruleY([limit], { stroke: \"currentColor\", strokeDasharray: \"6,4\" }),\n        // les termes déjà vus restent en gris pâle : on compare d'un ε au suivant\n        Plot.dot(k ? terms.slice(seen) : [], { x: \"n\", y: \"u\", r: 2, fill: \"currentColor\", fillOpacity: 0.25 }),\n        Plot.dot(terms.slice(0, Math.min(seen, N)), { x: \"n\", y: \"u\", r: 3, symbol: \"times\",\n          stroke: \"currentColor\", strokeWidth: 1.75 }),\n        Plot.dot(terms.slice(N, Math.max(seen, N)), { x: \"n\", y: \"u\", r: 3, fill: c[\"series-1\"] }),\n        ...(seen &gt; N ? [\n          Plot.ruleX([N], { stroke: c[\"series-2\"], strokeDasharray: \"2,3\", strokeWidth: 1.5 }),\n          Plot.text([0], { x: N, y: 0.2, dx: 6, text: [`N = ${N}`], textAnchor: \"start\", fontSize: 13 })\n        ] : []),\n        Plot.text([0], { x: last, y: 0.2, text: [`ε = ${number(epsilons[k])}`], textAnchor: \"end\", fontSize: 14 })\n      ]\n    });\n    const cells = (values, filled) =&gt; values.map((v, i) =&gt; html`&lt;td&gt;${i &lt; filled ? v : \"\\u00a0\"}&lt;/td&gt;`);\n    return html`&lt;div&gt;${plot}&lt;table class=\"ocots-animation-table\"&gt;\n      &lt;tr&gt;&lt;th&gt;ε&lt;/th&gt;${cells(epsilons.map(number), k + 1)}&lt;/tr&gt;\n      &lt;tr&gt;&lt;th&gt;N&lt;/th&gt;${cells(ranks, done)}&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;`;\n  };\n\n  const pairs = epsilons.map((eps, i) =&gt; `ε = ${number(eps)}, N = ${ranks[i]}`).join(french ? \" ; \" : \"; \");\n  return animation({ duration: epsilons.length * turn + end, draw,\n    label: french ? `Le rang N à partir duquel les termes restent dans la bande, pour quatre valeurs de ε : ${pairs}.`\n                  : `The index N from which the terms stay in the band, for four values of ε: ${pairs}.` });\n}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 1.1. The terms of \\(u_n = \\frac{2n + 1}{n + 3}\\), which converges to \\(\\ell = 2\\). For \\(\\varepsilon = \\frac12\\), they stay in the band from the index \\(N = 7\\) on, since \\(\\abs{u_n - 2} = \\frac{5}{n + 3}\\).\n\nBehind the scenes\n\nNo experiment and no data: the figure draws formulas.\n\nDrawing\n\nInteractive (Observable JS)Printed (pgfplots)\n\n\ncontent/figures/convergence.ojs\n// Figure \"convergence\", animée : les termes u_n = (2n+1)/(n+3), la bande [2-ε, 2+ε] et le rang\n// N à partir duquel ils y restent (|u_n - 2| = 5/(n+3) : le plus petit entier ≥ 5/ε - 3). ε\n// d'abord, N ensuite, et N grandit quand ε diminue : pour chaque ε, la bande se place, les\n// termes arrivent un par un, puis le tableau reçoit N. Le réglage de ε est dans l'activité\n// « Atelier ε–N ». Couleurs et formes : celles de la figure statique (un disque dans la bande, une\n// croix hors de la bande ; la limite en encre).\nimport { animation, format, colours } from \"./ocots-style/assets/ocots-interactive.js\"\n\nconvergence = {\n  const last = 60, limit = 2, epsilons = [1, 0.5, 0.25, 0.1];\n  const terms = Array.from({ length: last + 1 }, (_, n) =&gt; ({ n, u: (2 * n + 1) / (n + 3) }));\n  // l'arrondi des flottants : 5/0.1 - 3 ne doit pas donner 48\n  const ranks = epsilons.map((eps) =&gt; Math.max(0, Math.ceil(5 / eps - 3 - 1e-9)));\n  const french = document.documentElement.lang.startsWith(\"fr\");\n  const number = (x) =&gt; french ? format(x, 2).replace(\".\", \",\") : format(x, 2);\n\n  // les temps, en secondes : placer la bande, faire arriver les termes, laisser lire ; à la fin,\n  // laisser lire le tableau entier avant de recommencer\n  const band = 1, arrival = 3.2, reading = 1.2, end = 2.5;\n  const turn = band + arrival + reading;\n  let shown = \"\";\n\n  const draw = (t) =&gt; {\n    const k = Math.min(Math.floor(t / turn), epsilons.length - 1);\n    const s = t - k * turn;\n    const moving = Math.min(s / band, 1);\n    const from = k ? epsilons[k - 1] : epsilons[0];\n    const eps = from + (epsilons[k] - from) * moving;\n    const opacity = 0.15 * (k ? 1 : moving);\n    const seen = Math.floor(Math.min(Math.max((s - band) / arrival, 0), 1) * terms.length);\n    const N = ranks[k];\n    const done = k + (seen === terms.length ? 1 : 0);  // les colonnes remplies du tableau\n    const c = colours(\"series-1\", \"series-2\", \"series-ink\");\n    const state = [eps, opacity, seen, done, c[\"series-ink\"]].join();\n    if (state === shown) return null;\n    shown = state;\n    const plot = Plot.plot({\n      width: 640, height: 290,\n      style: { background: \"transparent\", color: c[\"series-ink\"] },\n      x: { domain: [-0.5, last + 0.5], label: \"n\", grid: true },\n      y: { domain: [0, 3.1], label: \"u_n\", grid: true },\n      marks: [\n        Plot.rect([0], { x1: -0.5, x2: last + 0.5, y1: limit - eps, y2: limit + eps,\n          fill: c[\"series-2\"], fillOpacity: opacity }),\n        Plot.ruleY([limit], { stroke: \"currentColor\", strokeDasharray: \"6,4\" }),\n        // les termes déjà vus restent en gris pâle : on compare d'un ε au suivant\n        Plot.dot(k ? terms.slice(seen) : [], { x: \"n\", y: \"u\", r: 2, fill: \"currentColor\", fillOpacity: 0.25 }),\n        Plot.dot(terms.slice(0, Math.min(seen, N)), { x: \"n\", y: \"u\", r: 3, symbol: \"times\",\n          stroke: \"currentColor\", strokeWidth: 1.75 }),\n        Plot.dot(terms.slice(N, Math.max(seen, N)), { x: \"n\", y: \"u\", r: 3, fill: c[\"series-1\"] }),\n        ...(seen &gt; N ? [\n          Plot.ruleX([N], { stroke: c[\"series-2\"], strokeDasharray: \"2,3\", strokeWidth: 1.5 }),\n          Plot.text([0], { x: N, y: 0.2, dx: 6, text: [`N = ${N}`], textAnchor: \"start\", fontSize: 13 })\n        ] : []),\n        Plot.text([0], { x: last, y: 0.2, text: [`ε = ${number(epsilons[k])}`], textAnchor: \"end\", fontSize: 14 })\n      ]\n    });\n    const cells = (values, filled) =&gt; values.map((v, i) =&gt; html`&lt;td&gt;${i &lt; filled ? v : \"\\u00a0\"}&lt;/td&gt;`);\n    return html`&lt;div&gt;${plot}&lt;table class=\"ocots-animation-table\"&gt;\n      &lt;tr&gt;&lt;th&gt;ε&lt;/th&gt;${cells(epsilons.map(number), k + 1)}&lt;/tr&gt;\n      &lt;tr&gt;&lt;th&gt;N&lt;/th&gt;${cells(ranks, done)}&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;`;\n  };\n\n  const pairs = epsilons.map((eps, i) =&gt; `ε = ${number(eps)}, N = ${ranks[i]}`).join(french ? \" ; \" : \"; \");\n  return animation({ duration: epsilons.length * turn + end, draw,\n    label: french ? `Le rang N à partir duquel les termes restent dans la bande, pour quatre valeurs de ε : ${pairs}.`\n                  : `The index N from which the terms stay in the band, for four values of ε: ${pairs}.` });\n}\n\n\ncontent/figures/convergence.tex\n% Figure \"convergence\" (Définition de la convergence) : les termes u_n = (2n+1)/(n+3), la\n% bande [ℓ-ε, ℓ+ε] pour ℓ = 2 et ε = 1/2, et le rang N = 7 à partir duquel ils y restent\n% (|u_n - 2| = 5/(n+3) ≤ 1/2 dès que n ≥ 7) : une croix avant N, un disque ensuite. Pas de\n% données : une formule.\n\\begin{tikzpicture}\n    \\begin{axis}[\n        width=0.62\\linewidth, height=5.5cm,\n        xlabel={$n$}, ylabel={$u_n$},\n        xmin=-0.5, xmax=20.5, ymin=0, ymax=2.8,\n        grid=major, grid style={ocots-c-series-grid}]\n        \\fill[ocots-c-series-2, opacity=0.15] (axis cs:-0.5,1.5) rectangle (axis cs:20.5,2.5);\n        \\addplot[ocots-c-series-ink, dashed, domain=-0.5:20.5] {2};\n        \\draw[ocots-c-series-2, densely dotted, semithick] (axis cs:7,0) -- (axis cs:7,2.8);\n        \\node[anchor=south west, font=\\footnotesize] at (axis cs:7,0.1) {$N = 7$};\n        \\node[anchor=west, font=\\footnotesize] at (axis cs:12,1.3) {$\\ell \\pm \\varepsilon$};\n        \\addplot[only marks, mark=x, mark size=1.8pt, semithick, ocots-c-series-ink, samples at={0,...,6}]\n            {(2*x+1)/(x+3)};\n        \\addplot[only marks, mark=*, mark size=1.4pt, ocots-c-series-1, samples at={7,...,20}]\n            {(2*x+1)/(x+3)};\n    \\end{axis}\n\\end{tikzpicture}\n\n\n\n\n\n\n\nThe index \\(N\\) depends on \\(\\varepsilon\\) in general: we write \\(N_\\varepsilon\\) to stress this. Convergence itself does not depend on the first terms: changing finitely many terms changes neither the convergence nor the limit. In particular, an eventually constant sequence converges to its final value.\n\n\nRemark 1.1.1\n\n\nThe definition extends to complex sequences, with the modulus in place of the absolute value.\n\n\n\nNot all sequences enter the band so quietly. The workshop lets you try others, and set \\(\\varepsilon\\).\nManipulate · 5 minThe ε–N workshopNarrow the band around the limit, and see why all the terms must stay in it.\n\n\nQuestion. Swap the first two quantifiers of the definition: \\[\n\\exists N \\in \\N,\\ \\forall \\varepsilon &gt; 0,\\ \\forall n \\ge N,\\quad \\abs{u_n - \\ell} \\le \\varepsilon.\n\\] What is this sentence equivalent to?\n\n\nThe sequence converges to \\(\\ell\\).\n\nHere \\(N\\) is chosen before \\(\\varepsilon\\): the same index must suit every \\(\\varepsilon\\). The sequence \\(\\frac{1}{n + 1}\\) converges to \\(0\\), but no index suits them all.\n\n\n\nThe sequence is equal to \\(\\ell\\) from some index on.\n\n\nThe sequence is bounded.\n\nA sequence that satisfies this sentence is indeed bounded, but the converse is false: the sequence \\(((-1)^n)\\) is bounded and satisfies it for no \\(\\ell\\).\n\n\n\nShow the answer\nFor \\(n \\ge N\\), \\(\\abs{u_n - \\ell}\\) is at most every \\(\\varepsilon &gt; 0\\): it is zero, and \\(u_n = \\ell\\). In the definition, \\(N\\) comes after \\(\\varepsilon\\) and may depend on it.\nTo read again: Definition 1.1.1.\n\n\nThis limit, when it exists, leaves no room for ambiguity: a sequence gets close to one real number only.\n\n\nTheorem 1.1.2 Uniqueness of the limitLean\n\n\nIf a sequence converges, its limit is unique.\n\n\n\n\nProof.\nIf \\((u_n)\\) converges to \\(\\ell\\) and to \\(\\ell'\\), for every \\(\\varepsilon &gt; 0\\) and \\(n\\) large enough, the triangle inequality gives \\[\n\\abs{\\ell - \\ell'} \\le \\abs{\\ell - u_n} + \\abs{u_n - \\ell'} \\le 2\\varepsilon.\n\\]\n\n\n\nExplore\n\n\nStatement\n\nIf a sequence converges, its limit is unique.\n\n\nSuites.limite_unique · lean/Suites/Convergence.lean, lines 48–59\n/-- Si une suite converge, sa limite est unique. -/\ntheorem limite_unique {u : ℕ → ℝ} {l l' : ℝ}\n    (h : Converge u l) (h' : Converge u l') : l = l'\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nProof\n\nIf \\((u_n)\\) converges to \\(\\ell\\) and to \\(\\ell'\\), for every \\(\\varepsilon &gt; 0\\) and \\(n\\) large enough, the triangle inequality gives \\[\n\\abs{\\ell - \\ell'} \\le \\abs{\\ell - u_n} + \\abs{u_n - \\ell'} \\le 2\\varepsilon.\n\\]\n\n\nSuites.limite_unique · lean/Suites/Convergence.lean, lines 48–59\n:= by\n  by_contra hne\n  have hpos : 0 &lt; |l - l'| := abs_pos.mpr (sub_ne_zero.mpr hne)\n  obtain ⟨N, hN⟩ := h (|l - l'| / 4) (by linarith)\n  obtain ⟨N', hN'⟩ := h' (|l - l'| / 4) (by linarith)\n  have h1 := hN (max N N') (le_max_left _ _)\n  have h2 := hN' (max N N') (le_max_right _ _)\n  have h3 : |l - l'| ≤ |l - u (max N N')| + |u (max N N') - l'| := abs_sub_le _ _ _\n  rw [abs_sub_comm l (u _)] at h3\n  linarith\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\n\n\n\nKeeping only some of the terms changes nothing: every subsequence of a convergent sequence converges to the same limit. A sequence with two subsequences that have different limits therefore does not converge.\nConvergence gives a first piece of information on the sequence, a global one this time: it cannot go to infinity.\n\n\nProposition 1.1.3\n\n\nEvery convergent sequence is bounded.\n\n\n\nProof.\nWith \\(\\varepsilon = 1\\) in Definition 1.1.1, \\(\\abs{u_n} \\le \\abs{\\ell} + 1\\) for \\(n \\ge N\\), and only finitely many terms remain to be bounded.\n\n\nThe converse is false: the sequence \\(((-1)^n)\\) is bounded and does not converge. It is sometimes said to “oscillate”.\nA sequence that is not bounded therefore does not converge. Sometimes we can say more: however large the real number fixed in advance, the terms eventually exceed it and stay above it.\n\n\nDefinition 1.1.4 Infinite limit\n\n\nA real sequence \\((u_n)_{n \\in \\N}\\) tends to \\(+\\infty\\), written \\(u_n \\to +\\infty\\), if \\[\n\\forall A \\in \\R,\\ \\exists N \\in \\N,\\ \\forall n \\ge N,\\quad u_n \\ge A.\n\\]\n\n\nThe sequence \\(u_n = n\\) tends to \\(+\\infty\\): it is enough to take \\(N \\ge A\\). A sequence that tends to \\(+\\infty\\) is not bounded above, so it does not converge. The converse is false: the sequence \\(u_n = (1 + (-1)^n)\\,n\\) is not bounded above, but it is zero at every odd index and does not tend to \\(+\\infty\\). Exercise 1.4.4 shows that this cannot happen to an increasing sequence.",
+  "crumbs": [
+   "Course",
+   "1 Real sequences"
+  ],
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:operations",
+  "href": "chap-suites.html#sec:operations",
+  "title": "Chapter 1 — Real sequences",
+  "section": "1.2 Operations",
+  "text": "1.2 Operations\nGoing back to the definition for each new sequence would take long. The next theorem avoids this for sums and products: it is enough to operate on the limits.\n\n\nTheorem 1.2.1 Operations on limits\n\n\nIf \\(u_n \\to \\ell\\) and \\(v_n \\to \\ell'\\), then \\(u_n + v_n \\to \\ell + \\ell'\\) and \\(u_n v_n \\to \\ell \\ell'\\).\n\n\n\nProof.\nFor the sum, let \\(\\varepsilon &gt; 0\\). From some index on, both \\(\\abs{u_n - \\ell} \\le \\frac{\\varepsilon}{2}\\) and \\(\\abs{v_n - \\ell'} \\le \\frac{\\varepsilon}{2}\\) hold, and the triangle inequality gives \\[\n\\abs{(u_n + v_n) - (\\ell + \\ell')} \\le \\abs{u_n - \\ell} + \\abs{v_n - \\ell'} \\le \\varepsilon.\n\\]\nFor the product, write \\(u_n v_n - \\ell \\ell' = u_n (v_n - \\ell') + \\ell' (u_n - \\ell)\\) and use Proposition 1.1.3.\n\n\n\nQuestion. The sequences \\((u_n)\\) and \\((v_n)\\) both diverge. What can be said of the sequence \\((u_n + v_n)\\)?\n\n\nIt diverges.\n\nNot always: with \\(u_n = (-1)^n\\) and \\(v_n = -(-1)^n\\), the sum is zero.\n\n\n\nIt converges.\n\nNot always: with \\(u_n = v_n = n\\), the sum \\(2n\\) diverges.\n\n\n\nNothing can be concluded.\n\n\nShow the answer\nThe theorem assumes that both sequences converge. Without this assumption it says nothing: the sum may converge or diverge.\nTo read again: Theorem 1.2.1.\n\n\nWe still need to know a few limits to start from. The next example gives one, from the definition.\n\n\nExample 1.2.1 A first limit\n\n\nThe sequence \\(u_n = \\frac{1}{n + 1}\\) converges to \\(0\\): for \\(\\varepsilon &gt; 0\\), it is enough to take \\(N \\ge 1/\\varepsilon\\).\n\n\nTheorem 1.2.1 then gives, with no further computation, \\(\\frac{1}{(n + 1)^2} \\to 0\\).",
+  "crumbs": [
+   "Course",
+   "1 Real sequences"
+  ],
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:monotones",
+  "href": "chap-suites.html#sec:monotones",
+  "title": "Chapter 1 — Real sequences",
+  "section": "1.3 Monotone sequences",
+  "text": "1.3 Monotone sequences\nSo far, to show that a sequence converges, we had to know its limit. Sometimes we can do without it: if a sequence increases and stays bounded above, the least upper bound property provides the limit for us. Let us first say precisely what increasing means.\n\n\nDefinition 1.3.1 Increasing sequence\n\n\nA sequence \\((u_n)\\) is increasing if \\(u_n \\le u_{n+1}\\) for every \\(n\\).\n\n\nAn increasing sequence cannot oscillate, since it never comes back down, but it can still go to infinity. A ceiling prevents this: the sequence then closes in on the lowest ceiling, its least upper bound. This is what the next result guarantees.\n\n\nTheorem 1.3.2 Monotone convergenceLean\n\n\nEvery increasing sequence bounded above converges to the least upper bound of its terms.\n\n\n\n\nProof.\nSome term exceeds \\(\\sup_n u_n - \\varepsilon\\), and since the sequence increases, all later terms stay above it.\n\n\n\nExplore\n\n\nStatement\n\nEvery increasing sequence bounded above converges to the least upper bound of its terms.\n\n\nSuites.monotone_bornee_converge · lean/Suites/Monotones.lean, lines 28–39\n/-- Une suite croissante et majorée converge vers la borne supérieure de ses termes. -/\ntheorem monotone_bornee_converge {u : ℕ → ℝ} (hc : Croissante u) (hm : Majoree u) :\n    Converge u (⨆ n, u n)\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nProof (short)\n\nSome term exceeds \\(\\sup_n u_n - \\varepsilon\\), and since the sequence increases, all later terms stay above it.\n\n\n\nProof (complete)\n\nLet \\(\\ell = \\sup_n u_n\\), finite since the sequence is bounded above. For \\(\\varepsilon &gt; 0\\), \\(\\ell - \\varepsilon\\) is not an upper bound: there is an \\(N\\) such that \\(u_N &gt; \\ell - \\varepsilon\\). Since the sequence increases, for \\(n \\ge N\\), \\[\n\\ell - \\varepsilon &lt; u_N \\le u_n \\le \\ell,\n\\] so \\(\\abs{u_n - \\ell} \\le \\varepsilon\\): this is Definition 1.1.1.\n\n\nSuites.monotone_bornee_converge · lean/Suites/Monotones.lean, lines 28–39\n:= by\n  obtain ⟨M, hM⟩ := hm\n  have hbdd : BddAbove (Set.range u) := ⟨M, by rintro _ ⟨n, rfl⟩; exact hM n⟩\n  intro ε hε\n  obtain ⟨N, hN⟩ := exists_lt_of_lt_ciSup (sub_lt_self (⨆ n, u n) hε)\n  refine ⟨N, fun n hn =&gt; ?_⟩\n  have h1 : u N ≤ u n := monotone_nat_of_le_succ hc hn\n  have h2 : u n ≤ ⨆ n, u n := le_ciSup hbdd n\n  rw [abs_le]\n  constructor &lt;;&gt; linarith\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nModel. A quotient of affine sequences\n\nThe sequence \\(u_n = \\frac{2n + 1}{n + 3} = 2 - \\frac{5}{n + 3}\\) is increasing and bounded above by \\(2\\). It converges to \\(2\\), the least upper bound of its terms, without ever reaching it.\n\n\nSuites.homographique_croissante_majoree · lean/Suites/Monotones.lean, lines 41–54\n/-- Modèle : la suite `(2n + 1) / (n + 3)`, à valeurs réelles, est croissante et majorée par `2`. -/\ntheorem homographique_croissante_majoree :\n    Croissante (fun n =&gt; (2 * (n : ℝ) + 1) / (n + 3)) ∧\n      ∀ n : ℕ, (2 * (n : ℝ) + 1) / (n + 3) ≤ 2 := by\n  constructor\n  · intro n\n    have h : (0 : ℝ) ≤ n := n.cast_nonneg\n    push_cast\n    rw [div_le_div_iff₀ (by linarith) (by linarith)]\n    nlinarith\n  · intro n\n    have h : (0 : ℝ) ≤ n := n.cast_nonneg\n    rw [div_le_iff₀ (by linarith)]\n    linarith\nSuites.homographique_converge · lean/Suites/Monotones.lean, lines 72–83\n/-- Ce modèle converge vers `2`, la borne supérieure de ses termes. -/\ntheorem homographique_converge :\n    Converge (fun n =&gt; (2 * (n : ℝ) + 1) / (n + 3)) 2 ∧\n      IsLUB (Set.range fun n : ℕ =&gt; (2 * (n : ℝ) + 1) / (n + 3)) 2 := by\n  have hconv : Converge (fun n =&gt; (2 * (n : ℝ) + 1) / (n + 3)) 2 := homographique_limite\n  obtain ⟨hc, hm⟩ := homographique_croissante_majoree\n  have hsup := limite_unique hconv (monotone_bornee_converge hc ⟨2, hm⟩)\n  refine ⟨hconv, ?_⟩\n  have hbdd : BddAbove (Set.range fun n : ℕ =&gt; (2 * (n : ℝ) + 1) / (n + 3)) :=\n    ⟨2, by rintro _ ⟨n, rfl⟩; exact hm n⟩\n  have hlub := isLUB_ciSup hbdd\n  rwa [← hsup] at hlub\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nModel. A constant sequence (borderline case)\n\nThe sequence \\(u_n = c\\), with \\(c \\in \\R\\), is increasing, though not strictly, and bounded above by \\(c\\). It converges to \\(c\\), the least upper bound of its terms.\n\n\nSuites.constante_modele · lean/Suites/Monotones.lean, lines 85–93\n/-- Modèle limite : une suite constante est croissante sans l'être strictement, et converge\nvers sa valeur, la borne supérieure (donc un majorant) de ses termes. -/\ntheorem constante_modele (c : ℝ) :\n    Croissante (fun _ =&gt; c) ∧ ¬ StrictMono (fun _ : ℕ =&gt; c) ∧\n      Converge (fun _ =&gt; c) c ∧ IsLUB (Set.range fun _ : ℕ =&gt; c) c := by\n  refine ⟨fun _ =&gt; le_rfl, fun h =&gt; lt_irrefl c (h Nat.zero_lt_one), ?_, ?_⟩\n  · intro ε hε\n    exact ⟨0, fun n _ =&gt; by simpa using hε.le⟩\n  · simp [Set.range_const]\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nCounter-model, without “increasing” (Example\n1.3.1). A sequence bounded above that does not converge\n\nThe sequence \\(u_n = (-1)^n\\) is bounded above by \\(1\\), but it is not increasing. It does not converge: two consecutive terms stay at distance \\(2\\) from each other.\n\n\nSuites.alternee_diverge · lean/Suites/Monotones.lean, lines 109–126\n/-- Contre-modèle, sans « croissante » : la suite `(-1)ⁿ` est majorée par `1`, n'est pas\ncroissante et ne converge pas. -/\ntheorem alternee_diverge :\n    (∀ n : ℕ, (-1 : ℝ) ^ n ≤ 1) ∧ ¬ Croissante (fun n =&gt; (-1) ^ n) ∧\n      ¬ ∃ l, Converge (fun n =&gt; (-1) ^ n) l := by\n  refine ⟨fun n =&gt; ?_, fun h =&gt; ?_, ?_⟩\n  · rcases neg_one_pow_eq_or ℝ n with h | h &lt;;&gt; simp [h]\n  · have := h 0\n    norm_num at this\n  · rintro ⟨l, hl⟩\n    obtain ⟨N, hN⟩ := hl (1 / 2) (by norm_num)\n    have h1 := hN (2 * N) (by omega)\n    have h2 := hN (2 * N + 1) (by omega)\n    have e1 : (-1 : ℝ) ^ (2 * N) = 1 := by simp\n    have e2 : (-1 : ℝ) ^ (2 * N + 1) = -1 := by simp [pow_succ]\n    simp only [e1, e2] at h1 h2\n    rw [abs_le] at h1 h2\n    linarith [h1.1, h1.2, h2.1, h2.2]\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\nCounter-model, without “bounded above”. The sequence of integers\n\nThe sequence \\(u_n = n\\) is increasing, but it is not bounded above. It does not converge, since every convergent sequence is bounded (Proposition 1.1.3).\n\n\nSuites.id_croissante_diverge · lean/Suites/Monotones.lean, lines 95–107\n/-- Contre-modèle, sans « majorée » : la suite `n` est croissante, n'est pas majorée et ne\nconverge pas. -/\ntheorem id_croissante_diverge :\n    Croissante (fun n =&gt; (n : ℝ)) ∧ ¬ Majoree (fun n =&gt; (n : ℝ)) ∧\n      ¬ ∃ l, Converge (fun n =&gt; (n : ℝ)) l := by\n  refine ⟨fun n =&gt; by push_cast; linarith, ?_, ?_⟩\n  · rintro ⟨M, hM⟩\n    obtain ⟨n, hn⟩ := exists_nat_gt M\n    exact absurd (hM n) (not_le.mpr hn)\n  rintro ⟨l, hl⟩\n  obtain ⟨M, hM⟩ := bornee_of_converge hl\n  obtain ⟨n, hn⟩ := exists_nat_gt M\n  exact absurd ((le_abs_self _).trans (hM n)) (not_le.mpr hn)\n\nChecked at this build: no sorry, no axiom other than propext, Classical.choice, Quot.sound; Lean v4.35.0, Mathlib v4.35.0.\n\n\n\n\n\n\n\nNeither assumption can be removed. In the next example, the sequence is not increasing; the sequence of integers, increasing but not bounded above, does not converge either.\n\n\nExample 1.3.1 A sequence bounded above that does not convergeLean\n\n\nThe sequence \\(u_n = (-1)^n\\) is bounded above by \\(1\\), but it is not increasing. It does not converge: two consecutive terms stay at distance \\(2\\) from each other.\n\n\nTheorem 1.3.2 is mostly useful for sequences defined by recursion, whose limit cannot be read off the formula. For instance, the sequence defined by \\(u_0 = 0\\) and \\(u_{n+1} = \\sqrt{2 + u_n}\\) is increasing and bounded above by \\(2\\): it converges. Exercise 1.4.3 proves this, then finds the limit.\n\nQuestion. Which assumptions are enough to say that \\((u_n)\\) converges?\nSeveral answers are right.\n\n\nIt is increasing and bounded above.\n\n\nIt is decreasing and bounded below.\n\nThe sequence \\((-u_n)\\) is then increasing and bounded above: it converges, and so does \\((u_n)\\).\n\n\n\nIt is bounded.\n\nThe sequence \\(((-1)^n)\\) is bounded and does not converge.\n\n\n\nIt is increasing.\n\nThe sequence \\(u_n = n\\) is increasing and does not converge.\n\n\n\nShow the answer\nTo apply the theorem, both a direction and a bound on the appropriate side are needed: bounded above if the sequence is increasing, bounded below if it is decreasing.\nTo read again: Theorem 1.3.2.",
+  "crumbs": [
+   "Course",
+   "1 Real sequences"
+  ],
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "chap-suites.html#sec:exercices",
+  "href": "chap-suites.html#sec:exercices",
+  "title": "Chapter 1 — Real sequences",
+  "section": "1.4 Exercises",
+  "text": "1.4 Exercises\nThe exercises are grouped by aim; if the first ones of a group cause no difficulty, one can move on to the next group. The tutorials take up some of them.\n\nBefore starting, a few questions let you check that the statements of the chapter are well understood, and find out what to read again.\nQuiz · 8 minSequences: a reviewFive questions on the whole chapter, an explained answer each time, and what to read again.\n\n\nGoing back to the definition\nThese two exercises practise Definition 1.1.1: the first to show that a sequence converges, the second to show that a sequence diverges.\n\nTo warm up before the first two exercises, the definition can be played by two.\nPlay · 10 minThe ε–N duelThe opponent chooses ε, you answer N. Then the roles are swapped.\n\n\n\nExercise 1.4.1\n\n\nShow from the definition that the sequence \\(u_n = \\frac{2n + 1}{n + 3}\\) converges, and give its limit.\n\n\n\nSolution\nThe limit is \\(2\\): for every \\(n\\), \\[\n\\abs{u_n - 2} = \\frac{\\abs{2n + 1 - 2n - 6}}{n + 3} = \\frac{5}{n + 3}.\n\\] For \\(\\varepsilon &gt; 0\\), \\(\\abs{u_n - 2} \\le \\varepsilon\\) as soon as \\(n \\ge 5/\\varepsilon - 3\\): this is Definition 1.1.1 with \\(N \\ge 5/\\varepsilon\\). The sequence \\((u_n)\\) therefore converges to \\(2\\).\n\n\n\n\nExercise 1.4.2\n\n\nLet \\(u_n = (-1)^n\\). A preliminary question: is the sequence bounded?\n\nShow that \\((u_n)\\) does not converge.\nGive two convergent subsequences with different limits.\n\n\n\n\nSolution\nThe sequence is bounded: \\(\\abs{u_n} = 1\\) for every \\(n\\).\n\nIf \\((u_n)\\) converged to \\(\\ell\\), we would have \\(\\abs{u_{n+1} - u_n} \\le \\abs{u_{n+1} - \\ell} + \\abs{\\ell - u_n}\\) for every \\(n\\), and this upper bound would tend to \\(0\\). But \\(\\abs{u_{n+1} - u_n} = 2\\) for every \\(n\\): this is impossible, so \\((u_n)\\) does not converge.\n\n\nFor every \\(n\\), we have \\(u_{2n} = 1\\) and \\(u_{2n+1} = -1\\). These two subsequences are constant: the first converges to \\(1\\), the second to \\(-1\\).\n\n\n\n\n\nStudying an increasing sequence\nThese two exercises are about Theorem 1.3.2: the first applies it to a sequence defined by recursion, the second shows what happens without an upper bound.\n\n\nExercise 1.4.3\n\n\nLet \\(u_0 = 0\\) and \\(u_{n+1} = \\sqrt{2 + u_n}\\). Hint: use induction.\n\nShow that \\(0 \\le u_n \\le 2\\) for every \\(n\\).\nShow that \\((u_n)\\) is increasing, then that it converges to \\(2\\).\n\n\n\n\nSolution\n\n\nShortComplete\n\n\nBy induction: we have \\(u_0 = 0\\) and, if \\(0 \\le u_n \\le 2\\), then \\(\\sqrt{2} \\le u_{n+1} = \\sqrt{2 + u_n} \\le 2\\).\n\n\nWe argue by induction on \\(n\\).\nBase case. We have \\(u_0 = 0\\), so \\(0 \\le u_0 \\le 2\\).\nInductive step. Let \\(n \\in \\N\\) be such that \\(0 \\le u_n \\le 2\\). Then \\(2 \\le 2 + u_n \\le 4\\): the square root is well defined and, since the square root function is increasing, \\(\\sqrt{2} \\le u_{n+1} \\le 2\\). In particular, \\(0 \\le u_{n+1} \\le 2\\).\nConclusion. For every \\(n \\in \\N\\), \\(0 \\le u_n \\le 2\\).\n\n\n\n\n\n\nShortComplete\n\n\nWe have \\(u_{n+1}^2 - u_n^2 = (2 - u_n)(1 + u_n) \\ge 0\\) and \\(u_n \\ge 0\\), so \\((u_n)\\) is increasing. Bounded above by \\(2\\), it converges to some \\(\\ell \\in [0, 2]\\) by Theorem 1.3.2. By continuity, \\(\\ell = \\sqrt{2 + \\ell}\\), that is, \\((\\ell - 2)(\\ell + 1) = 0\\): \\(\\ell = 2\\).\n\n\nMonotonicity. Let \\(n \\in \\N\\). The real numbers \\(u_n\\) and \\(u_{n+1}\\) are nonnegative, so it is enough to compare their squares: \\[\nu_{n+1}^2 - u_n^2 = 2 + u_n - u_n^2 = (2 - u_n)(1 + u_n).\n\\] By question 1, both factors are nonnegative. Hence \\(u_{n+1}^2 \\ge u_n^2\\), and then \\(u_{n+1} \\ge u_n\\): the sequence is increasing.\nConvergence. The sequence is increasing, and bounded above by \\(2\\) by question 1. By Theorem 1.3.2, it converges to a real number \\(\\ell\\). Since \\(0 \\le u_n \\le 2\\) for every \\(n\\), we have \\(0 \\le \\ell \\le 2\\).\nLimit. The sequence \\((u_{n+1})\\) also converges to \\(\\ell\\), and the function \\(x \\mapsto \\sqrt{2 + x}\\) is continuous at \\(\\ell\\). Passing to the limit in \\(u_{n+1} = \\sqrt{2 + u_n}\\), we get \\(\\ell = \\sqrt{2 + \\ell}\\), so \\(\\ell^2 - \\ell - 2 = 0\\), that is, \\((\\ell - 2)(\\ell + 1) = 0\\). Since \\(\\ell \\ge 0\\), we have \\(\\ell = 2\\).\nThe sequence \\((u_n)\\) therefore converges to \\(2\\). The order of the steps matters: the equation gives the value of the limit, but only because we already know that the limit exists.\n\n\n\n\n\n\n\n\nExercise 1.4.4\n\n\nLet \\((u_n)\\) be an increasing sequence that is not bounded above. Show that \\(u_n \\to +\\infty\\).\n\n\n\nSolution\nLet \\(A \\in \\R\\). Since the sequence is not bounded above, there is an \\(N\\) such that \\(u_N &gt; A\\), and since it increases, \\(u_n \\ge u_N &gt; A\\) for every \\(n \\ge N\\): this is Definition 1.1.4. With Theorem 1.3.2, an increasing sequence thus always has a limit, finite or not.",
+  "crumbs": [
+   "Course",
+   "1 Real sequences"
+  ],
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "td-1.html",
+  "href": "td-1.html",
+  "title": "Tutorial 1 — Real sequences",
+  "section": "",
+  "text": "",
+  "crumbs": [
+   "Tutorials",
+   "Tutorial 1 - Real sequences"
+  ],
+  "support": {
+   "label": "Tutorial",
+   "order": 1
+  }
+ },
+ {
+  "objectID": "td-1.html#sec:td1-convergence",
+  "href": "td-1.html#sec:td1-convergence",
+  "title": "Tutorial 1 — Real sequences",
+  "section": "1 Convergence",
+  "text": "1 Convergence\n\n\nExercise 1 (Exercise 1.4.1 of the lecture notes)\n\n\nShow from the definition that the sequence \\(u_n = \\frac{2n + 1}{n + 3}\\) converges, and give its limit.\n\n\n\n\nExercise 2 (Exercise 1.4.2 of the lecture notes)\n\n\nLet \\(u_n = (-1)^n\\). A preliminary question: is the sequence bounded?\n\nShow that \\((u_n)\\) does not converge.\nGive two convergent subsequences with different limits.",
+  "crumbs": [
+   "Tutorials",
+   "Tutorial 1 - Real sequences"
+  ],
+  "support": {
+   "label": "Tutorial",
+   "order": 1
+  }
+ },
+ {
+  "objectID": "td-1.html#sec:td1-monotones",
+  "href": "td-1.html#sec:td1-monotones",
+  "title": "Tutorial 1 — Real sequences",
+  "section": "2 Monotone sequences",
+  "text": "2 Monotone sequences\n\n\nExercise 3 (Exercise 1.4.3 of the lecture notes)\n\n\nLet \\(u_0 = 0\\) and \\(u_{n+1} = \\sqrt{2 + u_n}\\). Hint: use induction.\n\nShow that \\(0 \\le u_n \\le 2\\) for every \\(n\\).\nShow that \\((u_n)\\) is increasing, then that it converges to \\(2\\).\n\n\n\n\nGoing further. In Exercise 3, Theorem 1.3.2 of the lecture notes applies to a sequence bounded above. Without an upper bound, Exercise 1.4.4 of the lecture notes shows that an increasing sequence tends to \\(+\\infty\\).",
+  "crumbs": [
+   "Tutorials",
+   "Tutorial 1 - Real sequences"
+  ],
+  "support": {
+   "label": "Tutorial",
+   "order": 1
+  }
+ },
+ {
+  "objectID": "tp-1-julia.html",
+  "href": "tp-1-julia.html",
+  "title": "Practical 1 — Real sequences by computer (Julia)",
+  "section": "",
+  "text": "using Printf\nusing Test",
+  "crumbs": [
+   "Practical works",
+   "Practical 1 - Real sequences by computer"
+  ],
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-julia.html#sec:tp1-rang",
+  "href": "tp-1-julia.html#sec:tp1-rang",
+  "title": "Practical 1 — Real sequences by computer (Julia)",
+  "section": "1 The index in the definition",
+  "text": "1 The index in the definition\nThe sequence \\(u_n = \\frac{2n + 1}{n + 3}\\) converges to \\(2\\) (tutorial 1). For \\(\\varepsilon &gt; 0\\), we look for the smallest index \\(N\\) such that \\(\\abs{u_N - 2} \\le \\varepsilon\\): first by hand for three values of \\(\\varepsilon\\), then by computer for all of them.\n\n\nExercise 1\n\n\nOn paper. Find \\(N\\) for \\(\\varepsilon = 1\\), \\(\\varepsilon = \\frac{1}{2}\\) and \\(\\varepsilon = \\frac{1}{4}\\).\n\n\n\n\nExercise 2\n\n\nComplete the function by going through the terms one by one, without the formula found on paper. The test that follows uses your three values.\n\nu(n) = (2n + 1) / (n + 3)\n\n\"\"\"\n    first_index(ε)\n\nThe smallest integer n ≥ 0 such that |u(n) - 2| ≤ ε, for ε &gt; 0.\n\"\"\"\nfunction first_index(ε)\n    # to be completed\n    return missing\nend;\n\n\n@testset \"first_index\" begin\n    @test first_index(1) == 2\n    @test first_index(1/2) == 7\n    @test first_index(1/4) == 17\nend;",
+  "crumbs": [
+   "Practical works",
+   "Practical 1 - Real sequences by computer"
+  ],
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-julia.html#sec:tp1-monotone",
+  "href": "tp-1-julia.html#sec:tp1-monotone",
+  "title": "Practical 1 — Real sequences by computer (Julia)",
+  "section": "2 The speed of a monotone sequence",
+  "text": "2 The speed of a monotone sequence\nThe sequence \\(u_0 = 0\\), \\(u_{n+1} = \\sqrt{2 + u_n}\\) is increasing and bounded above by \\(2\\): it converges to \\(2\\) by Theorem 1.3.2. The theorem does not say how fast; we measure it.\n\n\nExercise 3\n\n\nThe cell prints the gap \\(2 - u_n\\) for the first terms. By what factor is it divided at each step? Explain this from the recurrence relation.\n\nlet v = 0.0\n    for n in 0:10\n        @printf(\"n = %2d   2 - u_n = %.2e\\n\", n, 2 - v)\n        v = sqrt(2 + v)\n    end\nend",
+  "crumbs": [
+   "Practical works",
+   "Practical 1 - Real sequences by computer"
+  ],
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-python.html",
+  "href": "tp-1-python.html",
+  "title": "Practical 1 — Real sequences by computer (Python)",
+  "section": "",
+  "text": "import math",
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-python.html#sec:tp1-rang",
+  "href": "tp-1-python.html#sec:tp1-rang",
+  "title": "Practical 1 — Real sequences by computer (Python)",
+  "section": "1 The index in the definition",
+  "text": "1 The index in the definition\nThe sequence \\(u_n = \\frac{2n + 1}{n + 3}\\) converges to \\(2\\) (tutorial 1). For \\(\\varepsilon &gt; 0\\), we look for the smallest index \\(N\\) such that \\(\\abs{u_N - 2} \\le \\varepsilon\\): first by hand for three values of \\(\\varepsilon\\), then by computer for all of them.\n\n\nExercise 1\n\n\nOn paper. Find \\(N\\) for \\(\\varepsilon = 1\\), \\(\\varepsilon = \\frac{1}{2}\\) and \\(\\varepsilon = \\frac{1}{4}\\).\n\n\n\n\nExercise 2\n\n\nComplete the function by going through the terms one by one, without the formula found on paper. The test that follows uses your three values.\n\ndef u(n):\n    return (2 * n + 1) / (n + 3)\n\ndef first_index(eps):\n    \"\"\"The smallest integer n &gt;= 0 such that |u(n) - 2| &lt;= eps.\n\n    We assume eps &gt; 0.\n    \"\"\"\n    # to be completed\n    return None\n\n\nassert first_index(1) == 2\nassert first_index(1/2) == 7\nassert first_index(1/4) == 17\nprint(\"first_index: the three values are correct\")",
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "tp-1-python.html#sec:tp1-monotone",
+  "href": "tp-1-python.html#sec:tp1-monotone",
+  "title": "Practical 1 — Real sequences by computer (Python)",
+  "section": "2 The speed of a monotone sequence",
+  "text": "2 The speed of a monotone sequence\nThe sequence \\(u_0 = 0\\), \\(u_{n+1} = \\sqrt{2 + u_n}\\) is increasing and bounded above by \\(2\\): it converges to \\(2\\) by Theorem 1.3.2. The theorem does not say how fast; we measure it.\n\n\nExercise 3\n\n\nThe cell prints the gap \\(2 - u_n\\) for the first terms. By what factor is it divided at each step? Explain this from the recurrence relation.\n\nv = 0.0\nfor n in range(11):\n    print(f\"n = {n:2d}   2 - u_n = {2 - v:.2e}\")\n    v = math.sqrt(2 + v)",
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "exam-2026-2027-s1.html",
+  "href": "exam-2026-2027-s1.html",
+  "title": "Exam 2026-2027, session 1 — Real sequences",
+  "section": "",
+  "text": "Exam 2026-2027, session 1\n\nReal sequences\n\n\nDuration: 1 h 30 min\nDocuments: none\nCalculator: not allowed\nMarks: 20 points\n\nThe three exercises are independent. Every answer must be justified.\n\n\n\nExercise 1 (6 points)\n\n\nFor every \\(n \\in \\N\\), let \\[\nu_n = 1 + \\frac{(-1)^n}{\\sqrt{n + 1}}.\n\\]\n\nShow, going back to the definition of convergence, that \\((u_n)\\) converges to \\(1\\).\n\nSolution\n(3 points) Computing the gap. For every \\(n \\in \\N\\), we have \\(\\abs{u_n - 1} = \\frac{\\abs{(-1)^n}}{\\sqrt{n + 1}} = \\frac{1}{\\sqrt{n + 1}}\\).\nChoosing the index. Let \\(\\varepsilon &gt; 0\\). We choose an integer \\(N \\in \\N\\) such that \\(N \\ge \\frac{1}{\\varepsilon^2}\\). For every \\(n \\ge N\\), we have \\(n + 1 \\ge \\frac{1}{\\varepsilon^2}\\), hence \\(\\sqrt{n + 1} \\ge \\frac{1}{\\varepsilon}\\), and \\[\n\\abs{u_n - 1} = \\frac{1}{\\sqrt{n + 1}} \\le \\varepsilon.\n\\]\nConclusion. Such an index \\(N\\) exists for every \\(\\varepsilon &gt; 0\\): by Definition 1.1.1 of the lecture notes, the sequence \\((u_n)\\) converges to \\(1\\).\n\n\nFind the smallest index \\(N\\) such that \\(\\abs{u_n - 1} \\le \\frac{1}{10}\\) for every \\(n \\ge N\\).\n\nSolution\n(1.5 points) Let \\(n \\in \\N\\). Since \\(\\abs{u_n - 1} = \\frac{1}{\\sqrt{n + 1}} &gt; 0\\), we have the equivalences \\[\n\\abs{u_n - 1} \\le \\frac{1}{10}\n\\iff \\sqrt{n + 1} \\ge 10\n\\iff n \\ge 99.\n\\] The inequality therefore holds for every \\(n \\ge 99\\), and fails for \\(n = 98\\): the smallest index is \\(N = 99\\).\n\n\nIs the sequence \\((u_n)\\) monotone?\n\nSolution\n(1.5 points) The terms of even index are strictly greater than \\(1\\), and those of odd index strictly less than \\(1\\). In particular, \\(u_0 &gt; u_1\\), so the sequence is not increasing, and \\(u_1 &lt; u_2\\), so it is not decreasing. The sequence \\((u_n)\\) is not monotone.\n\n\n\n\n\n\n\nExercise 2 (8 points)\n\n\nA sequence is defined by \\(u_0 = 2\\) and, for every \\(n \\in \\N\\), \\[\nu_{n+1} = \\frac{1}{2} \\left( u_n + \\frac{2}{u_n} \\right).\n\\]\n\nShow that the sequence is well defined and that \\(u_n \\ge \\sqrt{2}\\) for every \\(n\\). One may compute \\(u_{n+1} - \\sqrt{2}\\).\n\nSolution\n(3 points) We show by induction that, for every \\(n \\in \\N\\), the term \\(u_n\\) is well defined and \\(u_n \\ge \\sqrt{2}\\).\nBase case. We have \\(u_0 = 2 \\ge \\sqrt{2}\\).\nInductive step. Let \\(n \\in \\N\\) be such that \\(u_n\\) is well defined and \\(u_n \\ge \\sqrt{2}\\). Then \\(u_n \\ne 0\\), so \\(u_{n+1}\\) is well defined. Moreover, since \\(u_n &gt; 0\\), \\[\nu_{n+1} - \\sqrt{2} = \\frac{u_n^2 - 2 \\sqrt{2}\\, u_n + 2}{2 u_n} = \\frac{(u_n - \\sqrt{2})^2}{2 u_n} \\ge 0,\n\\] that is, \\(u_{n+1} \\ge \\sqrt{2}\\).\nConclusion. The sequence is well defined, and \\(u_n \\ge \\sqrt{2}\\) for every \\(n \\in \\N\\).\n\n\nShow that \\((u_n)\\) is decreasing.\n\nSolution\n(2 points) Let \\(n \\in \\N\\). We have \\[\nu_{n+1} - u_n = \\frac{1}{2} \\left( \\frac{2}{u_n} - u_n \\right) = \\frac{2 - u_n^2}{2 u_n}.\n\\] By question 1, \\(u_n \\ge \\sqrt{2} &gt; 0\\), so \\(u_n^2 \\ge 2\\): the numerator is nonpositive, and the denominator strictly positive. Thus \\(u_{n+1} \\le u_n\\) for every \\(n \\in \\N\\): the sequence \\((u_n)\\) is decreasing.\n\n\nDeduce that \\((u_n)\\) converges, and find its limit.\n\nSolution\n(3 points) Convergence. By questions 1 and 2, the sequence \\((u_n)\\) is decreasing and bounded below by \\(\\sqrt{2}\\). The sequence \\((-u_n)\\) is therefore increasing and bounded above by \\(-\\sqrt{2}\\): it converges by Theorem 1.3.2 of the lecture notes. Consequently, \\((u_n)\\) converges too. Let \\(\\ell\\) denote its limit.\nEquation satisfied by the limit. For every \\(n \\in \\N\\), the recurrence relation, multiplied by \\(2 u_n\\), gives \\[\n2 u_n u_{n+1} = u_n^2 + 2.\n\\] The sequence \\((u_{n+1})\\) also converges to \\(\\ell\\). By Theorem 1.2.1 of the lecture notes, passing to the limit gives \\(2 \\ell^2 = \\ell^2 + 2\\), that is, \\(\\ell^2 = 2\\).\nLimit. Since \\(u_n \\ge \\sqrt{2}\\) for every \\(n\\), we have \\(\\ell \\ge \\sqrt{2} &gt; 0\\), which rules out \\(\\ell = -\\sqrt{2}\\). The sequence \\((u_n)\\) therefore converges to \\(\\sqrt{2}\\).\n\n\n\n\n\n\n\nExercise 3 (6 points)\n\n\nFor each of the following statements, say whether it is true or false, with a proof or a counterexample.\n\nIf \\((u_n)\\) converges and \\((v_n)\\) diverges, then \\((u_n + v_n)\\) diverges.\n\nSolution\n(2 points) True. We argue by contradiction: suppose that \\((u_n + v_n)\\) converges. For every \\(n \\in \\N\\), we have \\(v_n = (u_n + v_n) - u_n\\). The sequences \\((u_n + v_n)\\) and \\((u_n)\\) converge, so \\((v_n)\\) converges by Theorem 1.2.1 of the lecture notes, which contradicts the assumption. Hence the sequence \\((u_n + v_n)\\) diverges.\n\n\nIf \\((\\abs{u_n})\\) converges, then \\((u_n)\\) converges.\n\nSolution\n(2 points) False. Counterexample: \\(u_n = (-1)^n\\) for every \\(n \\in \\N\\). The sequence \\((\\abs{u_n})\\) is constant, equal to \\(1\\), so it converges, whereas \\((u_n)\\) diverges.\n\n\nIf \\((u_n)\\) is increasing and the subsequence \\((u_{2n})\\) is bounded above, then \\((u_n)\\) converges.\n\nSolution\n(2 points) True. Let \\(M\\) be an upper bound of \\((u_{2n})\\). For every \\(n \\in \\N\\), we have \\(n \\le 2n\\) and the sequence \\((u_n)\\) is increasing, so \\(u_n \\le u_{2n} \\le M\\). Thus \\((u_n)\\) is increasing and bounded above by \\(M\\): it converges by Theorem 1.3.2 of the lecture notes.",
+  "crumbs": [
+   "Exams",
+   "2026-2027, session 1"
+  ],
+  "support": {
+   "label": "Exam",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "activites.html",
+  "href": "activites.html",
+  "title": "Activities",
+  "section": "",
+  "text": "The course can be read without them. They are there to try out a definition, to take up a challenge, to check what you have understood.",
+  "crumbs": [
+   "Resources",
+   "Activities"
+  ]
+ },
+ {
+  "objectID": "activites.html#chapter-1.-real-sequences",
+  "href": "activites.html#chapter-1.-real-sequences",
+  "title": "Activities",
+  "section": "Chapter 1. Real sequences",
+  "text": "Chapter 1. Real sequences\n\nThe ε–N workshop\n\nManipulate · 5 min · Definition 1.1.1\nNarrow the band around the limit, and see why all the terms must stay in it.\n\n\nThe ε–N duel\n\nPlay · 10 min · Definition 1.1.1\nThe opponent chooses ε, you answer N. Then the roles are swapped.\n\n\nSequences: a review\n\nQuiz · 8 min · Theorem 1.3.2\nFive questions on the whole chapter, an explained answer each time, and what to read again.",
+  "crumbs": [
+   "Resources",
+   "Activities"
+  ]
+ },
+ {
+  "objectID": "notations.html",
+  "href": "notations.html",
+  "title": "Notations",
+  "section": "",
+  "text": "The notation below is fixed for the whole text: the same object keeps the same name throughout.",
+  "crumbs": [
+   "Reference",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#sets",
+  "href": "notations.html#sets",
+  "title": "Notations",
+  "section": "Sets",
+  "text": "Sets\n\n\n\n\n\\(\\N\\)\nnatural numbers\n\n\n\\(\\R\\)\nreal numbers",
+  "crumbs": [
+   "Reference",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#sequences",
+  "href": "notations.html#sequences",
+  "title": "Notations",
+  "section": "Sequences",
+  "text": "Sequences\n\n\n\n\n\\((u_n)_{n \\in \\N}\\)\nreal sequence indexed by \\(\\N\\)\n\n\n\\(u_n\\)\nterm of index \\(n\\) of the sequence",
+  "crumbs": [
+   "Reference",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#functions",
+  "href": "notations.html#functions",
+  "title": "Notations",
+  "section": "Functions",
+  "text": "Functions\n\n\n\n\n\\(\\abs{x}\\)\nabsolute value of \\(x\\)",
+  "crumbs": [
+   "Reference",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "notations.html#convergence",
+  "href": "notations.html#convergence",
+  "title": "Notations",
+  "section": "Convergence",
+  "text": "Convergence\n\n\n\n\n\n\n\n\n\\(\\ell\\)\npossible limit of the sequence\n\n\n\\(\\varepsilon\\)\narbitrary positive margin\n\n\n\\(N,\\ N_\\varepsilon\\)\nindex from which the sequence stays close to its limit; \\(N_\\varepsilon\\) stresses its dependence on \\(\\varepsilon\\)\n\n\n\\(\\sup_n u_n\\)\nleast upper bound of the terms of the sequence",
+  "crumbs": [
+   "Reference",
+   "Notations"
+  ]
+ },
+ {
+  "objectID": "bibliographie.html",
+  "href": "bibliographie.html",
+  "title": "Bibliography",
+  "section": "",
+  "text": "[1] Understanding Analysis\nS. Abbott\n2nd ed., Springer, 2015, DOI 10.1007/978-1-4939-2712-8\n\n\n[2] Principles of Mathematical Analysis\nW. Rudin\n3rd ed., McGraw-Hill, 1976",
+  "crumbs": [
+   "Reference",
+   "Bibliography"
+  ]
+ },
+ {
+  "objectID": "formalisation.html",
+  "href": "formalisation.html",
+  "title": "Formalisation",
+  "section": "",
+  "text": "The statements below are formalised in Lean: each has a formal version, whose proof was checked by Lean v4.35.0 with Mathlib v4.35.0 when this site was built. No proof is left unfinished, and the only axioms are those of Lean: propext, Classical.choice, Quot.sound.\nLean checks the proofs, not that the formal statement says the same as the text. The author does not systematically review this correspondence: comparing the two is a good way to contribute.\nThe page REPRODUCE.en.md of the public repository says how to redo everything on your machine.",
+  "crumbs": [
+   "Reference",
+   "Formalisation"
+  ]
+ },
+ {
+  "objectID": "formalisation.html#real-sequences",
+  "href": "formalisation.html#real-sequences",
+  "title": "Formalisation",
+  "section": "1 Real sequences",
+  "text": "1 Real sequences\nStatements formalised: 2 of 7.\n\n\n\n\nStatement\nLean\nState\n\n\n\n\nTheorem 1.1.2 (Uniqueness of the limit)\nSuites.limite_unique\nChecked\n\n\nTheorem 1.3.2 (Monotone convergence)\nSuites.monotone_bornee_converge\nChecked\n\n\nModel: Theorem 1.3.2 (A quotient of affine sequences)\nSuites.homographique_croissante_majoree, Suites.homographique_converge\nChecked\n\n\nModel: Theorem 1.3.2 (A constant sequence (borderline case))\nSuites.constante_modele\nChecked\n\n\nCounter-model, without “increasing”: Theorem 1.3.2 (A sequence bounded above that does not converge)\nSuites.alternee_diverge\nChecked\n\n\nCounter-model, without “bounded above”: Theorem 1.3.2 (The sequence of integers)\nSuites.id_croissante_diverge\nChecked\n\n\n\n\nFor each hypothesis, the counter-model that shows that it cannot be removed.\n\n\n\n\nStatement\nHypothesis\nCounter-model\n\n\n\n\nTheorem 1.3.2\nincreasing\nA sequence bounded above that does not converge\n\n\nTheorem 1.3.2\nbounded above\nThe sequence of integers\n\n\n\n\nThis work is open and evolves. You can read it, redo its proofs and run its computations again. Found an error, a gap, a result you cannot reproduce? Open an issue: even a doubt or a question helps.",
+  "crumbs": [
+   "Reference",
+   "Formalisation"
+  ]
+ },
+ {
+  "objectID": "journal.html",
+  "href": "journal.html",
+  "title": "Changelog",
+  "section": "",
+  "text": "Ce qui change d’une version du cours à la suivante, pour les étudiants. Les versions 0.x sont celles de la construction du cours ; la version 1.0 est la première complète, puis une version par rentrée.",
+  "crumbs": [
+   "About",
+   "Changelog"
+  ]
+ },
+ {
+  "objectID": "journal.html#section",
+  "href": "journal.html#section",
+  "title": "Changelog",
+  "section": "0.1.0",
+  "text": "0.1.0\nPremière version publiée du cours. Rien n’a été imprimé avant : il n’y a rien à corriger sur une ancienne feuille.\n\nLe chapitre Suites réelles, le TD 1 et le TP 1 (Julia et Python), en ligne et en PDF.\nUn examen d’exemple sur les suites réelles, avec son corrigé, en ligne et en PDF.",
+  "crumbs": [
+   "About",
+   "Changelog"
+  ]
+ },
+ {
+  "objectID": "apropos.html",
+  "href": "apropos.html",
+  "title": "How this course is made",
+  "section": "",
+  "text": "",
+  "crumbs": [
+   "About",
+   "How this course is made"
+  ]
+ },
+ {
+  "objectID": "apropos.html#the-rules-it-follows",
+  "href": "apropos.html#the-rules-it-follows",
+  "title": "How this course is made",
+  "section": "The rules it follows",
+  "text": "The rules it follows\nThis course is written along open writing conventions and typeset with an open template, both pinned to a version:\n\nwriting conventions: v3.2.0\ntypesetting template: v1.26.1",
+  "crumbs": [
+   "About",
+   "How this course is made"
+  ]
+ },
+ {
+  "objectID": "apropos.html#how-it-is-written",
+  "href": "apropos.html#how-it-is-written",
+  "title": "How this course is made",
+  "section": "How it is written",
+  "text": "How it is written\nThe writing and the proofreading are done with the assistance of a conversational agent. The author decides what goes in, but does not read every change in detail. The page “How this course is made” of the conventions says which rules are followed, how the proofreading is done, and what role the agent plays.",
+  "crumbs": [
+   "About",
+   "How this course is made"
+  ]
+ },
+ {
+  "objectID": "apropos.html#the-repository",
+  "href": "apropos.html#the-repository",
+  "title": "How this course is made",
+  "section": "The repository",
+  "text": "The repository\nThe public repository ocourses/demo-course holds what you need to read, check and redo this work. The sources of the text are not there: the full text is in the PDF and on the site.",
+  "crumbs": [
+   "About",
+   "How this course is made"
+  ]
+ },
+ {
+  "objectID": "apropos.html#check-and-contribute",
+  "href": "apropos.html#check-and-contribute",
+  "title": "How this course is made",
+  "section": "Check and contribute",
+  "text": "Check and contribute\nSeveral means add confidence in what this work claims, and none is enough alone:\n\nthe written proofs, which you can read and redo;\nfor some of the statements, a proof in Lean, checked by a computer (page Formalisation);\nmodels, which satisfy the hypotheses of a statement, and counter-models, which show that one of them cannot be removed;\ncomputations that you can run again, in the practicals.\n\nLean checks the proofs, not that the formal statement says the same as the text. The author does not systematically review this correspondence: comparing the two is a good way to contribute.\nThe page REPRODUCE.en.md of the public repository says how to redo everything on your machine.\nThis work is open and evolves. You can read it, redo its proofs and run its computations again. Found an error, a gap, a result you cannot reproduce? Open an issue: even a doubt or a question helps.\nThis course is a demonstration: a single, short chapter that shows what the toolchain described here can produce. It is not teaching material.",
+  "crumbs": [
+   "About",
+   "How this course is made"
+  ]
+ },
+ {
+  "objectID": "ocots-statement:def:convergence",
+  "href": "chap-suites.html#def:convergence",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Definition 1.1.1 — Convergent sequence",
+  "text": "<span hidden>definition convergent sequence</span>Convergent sequence",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:rem:complexes",
+  "href": "chap-suites.html#rem:complexes",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Remark 1.1.1",
+  "text": "Remark 1.1.1",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:thm:unicite",
+  "href": "chap-suites.html#thm:unicite",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Theorem 1.1.2 — Uniqueness of the limit",
+  "text": "<span hidden>theorem uniqueness of the limit</span>Uniqueness of the limit",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:prop:bornee",
+  "href": "chap-suites.html#prop:bornee",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Proposition 1.1.3",
+  "text": "Proposition 1.1.3",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:def:infini",
+  "href": "chap-suites.html#def:infini",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Definition 1.1.4 — Infinite limit",
+  "text": "<span hidden>definition infinite limit</span>Infinite limit",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:thm:operations",
+  "href": "chap-suites.html#thm:operations",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Theorem 1.2.1 — Operations on limits",
+  "text": "<span hidden>theorem operations on limits</span>Operations on limits",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:inverse",
+  "href": "chap-suites.html#exa:inverse",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Example 1.2.1 — A first limit",
+  "text": "<span hidden>example a first limit</span>A first limit",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:def:croissante",
+  "href": "chap-suites.html#def:croissante",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Definition 1.3.1 — Increasing sequence",
+  "text": "<span hidden>definition increasing sequence</span>Increasing sequence",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:thm:monotone",
+  "href": "chap-suites.html#thm:monotone",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Theorem 1.3.2 — Monotone convergence",
+  "text": "<span hidden>theorem monotone convergence</span>Monotone convergence",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:alternee",
+  "href": "chap-suites.html#exa:alternee",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Example 1.3.1 — A sequence bounded above that does not converge",
+  "text": "<span hidden>example a sequence bounded above that does not converge</span>A sequence bounded above that does not converge",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:entiers",
+  "href": "chap-suites.html#exa:entiers",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Counter-model, without “bounded above” (Theorem 1.3.2) — The sequence of integers",
+  "text": "The sequence of integers",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:homographique",
+  "href": "chap-suites.html#exa:homographique",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Model (Theorem 1.3.2) — A quotient of affine sequences",
+  "text": "A quotient of affine sequences",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exa:constante",
+  "href": "chap-suites.html#exa:constante",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Model (Theorem 1.3.2) — A constant sequence (borderline case)",
+  "text": "A constant sequence (borderline case)",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:definition",
+  "href": "chap-suites.html#exo:definition",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Exercise 1.4.1",
+  "text": "Exercise 1.4.1",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:alternee",
+  "href": "chap-suites.html#exo:alternee",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Exercise 1.4.2",
+  "text": "Exercise 1.4.2",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:racine",
+  "href": "chap-suites.html#exo:racine",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Exercise 1.4.3",
+  "text": "Exercise 1.4.3",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:non-majoree",
+  "href": "chap-suites.html#exo:non-majoree",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Exercise 1.4.4",
+  "text": "Exercise 1.4.4",
+  "rank": 2,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:tp1-feuille",
+  "href": "tp-1-julia.html#exo:tp1-feuille",
+  "title": "Practical 1 — Real sequences by computer (Julia)",
+  "section": "Exercise 1",
+  "text": "Exercise 1",
+  "rank": 2,
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:tp1-rang",
+  "href": "tp-1-julia.html#exo:tp1-rang",
+  "title": "Practical 1 — Real sequences by computer (Julia)",
+  "section": "Exercise 2",
+  "text": "Exercise 2",
+  "rank": 2,
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:tp1-racine",
+  "href": "tp-1-julia.html#exo:tp1-racine",
+  "title": "Practical 1 — Real sequences by computer (Julia)",
+  "section": "Exercise 3",
+  "text": "Exercise 3",
+  "rank": 2,
+  "support": {
+   "label": "Practical",
+   "order": 2
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:exam-definition",
+  "href": "exam-2026-2027-s1.html#exo:exam-definition",
+  "title": "Exam 2026-2027, session 1 — Real sequences",
+  "section": "Exercise 1",
+  "text": "Exercise 1",
+  "rank": 2,
+  "support": {
+   "label": "Exam",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:exam-recurrence",
+  "href": "exam-2026-2027-s1.html#exo:exam-recurrence",
+  "title": "Exam 2026-2027, session 1 — Real sequences",
+  "section": "Exercise 2",
+  "text": "Exercise 2",
+  "rank": 2,
+  "support": {
+   "label": "Exam",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "ocots-statement:exo:exam-vrai-faux",
+  "href": "exam-2026-2027-s1.html#exo:exam-vrai-faux",
+  "title": "Exam 2026-2027, session 1 — Real sequences",
+  "section": "Exercise 3",
+  "text": "Exercise 3",
+  "rank": 2,
+  "support": {
+   "label": "Exam",
+   "order": 3
+  }
+ },
+ {
+  "objectID": "ocots-index:2",
+  "href": "chap-suites.html#idx-2",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Eventually constant sequence — Section 1.1",
+  "text": "Eventually constant sequence",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:3",
+  "href": "chap-suites.html#thm:unicite",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Limit, uniqueness — Theorem 1.1.2",
+  "text": "Limit, uniqueness",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:4",
+  "href": "chap-suites.html#prop:bornee",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Bounded sequence — Proposition 1.1.3",
+  "text": "Bounded sequence",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:5",
+  "href": "chap-suites.html#def:infini",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Limit, infinite — Definition 1.1.4",
+  "text": "Limit, infinite",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:6",
+  "href": "chap-suites.html#idx-6",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Least upper bound — Section 1.3",
+  "text": "<span hidden>supremum</span>Least upper bound",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ },
+ {
+  "objectID": "ocots-index:8",
+  "href": "chap-suites.html#thm:monotone",
+  "title": "Chapter 1 — Real sequences",
+  "section": "Sequence bounded above — Theorem 1.3.2",
+  "text": "Sequence bounded above",
+  "rank": 0,
+  "support": {
+   "label": "Course",
+   "order": 0
+  }
+ }
+]

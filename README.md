@@ -1,42 +1,19 @@
-# ocots-demo — cours de démonstration
+# Suites réelles
 
-Un petit cours **synthétique** (suites réelles : un polycopié, un TD, des
-transparents), public, qui sert de **mise en situation réelle** à la chaîne
-d'outils des cours `ocourses` :
+Cours de démonstration
 
-- [`latex-template`](https://github.com/ocots/latex-template)
-  (sous-module `template/`) ;
-- [`ocourses/conventions`](https://github.com/ocourses/conventions)
-  (sous-module `conventions/`) et son vérificateur
-  [`ocots-lint`](https://github.com/ocourses/lint) ;
-- la file d'agents [`ocourses/agents`](https://github.com/ocourses/agents).
+**Version 0.1.0** · année 2026-2027
 
-Le texte contient **volontairement** des écarts aux conventions. Chaque
-lundi, `ocots-lint synchroniser` ouvre les issues `[conventions]` et
-`[nettoyer]` ; la file les traite (tri, correction, nettoyage mécanique) et
-ouvre des PR Draft. Ce dépôt permet d'observer toute la chaîne, de bout en
-bout, sans exposer un cours réel — et sans consommer le quota de minutes des
-dépôts privés.
+- **Le site** : https://ocourses.github.io/demo-course
+- **Les PDF** : [poly.pdf](pdf/poly.pdf), [td-1-enonce.pdf](pdf/td-1-enonce.pdf), [exam-2026-2027-s1-sujet.pdf](pdf/exam-2026-2027-s1-sujet.pdf), [exam-2026-2027-s1-corrige.pdf](pdf/exam-2026-2027-s1-corrige.pdf), [transparents-16x9.pdf](pdf/transparents-16x9.pdf), [transparents-4x3.pdf](pdf/transparents-4x3.pdf)
+- **Les TP** (notebooks) : [tp-1-julia](tp/tp-1-julia/tp-1-julia.ipynb), [tp-1-python](tp/tp-1-python/tp-1-python.ipynb)
+- **Binder** : [ouvrir les TP](https://mybinder.org/v2/gh/ocourses/demo-course/HEAD)
+- **en** : le site dans [site/en](site/en), les PDF dans [pdf/en](pdf/en), les TP dans [tp/en](tp/en)
+- **Les preuves en Lean** : [lean](lean)
+- **Refaire les preuves et les calculs** : [REPRODUCE.md](REPRODUCE.md)
 
-Rien ici n'est un support d'enseignement : ne pas s'en servir comme tel.
+Ce travail est ouvert et il évolue. Vous pouvez le relire, refaire ses preuves et relancer ses calculs. **Une erreur, un oubli, un résultat que vous n'arrivez pas à reproduire ? [Ouvrez une issue](https://github.com/ocourses/demo-course/issues/new/choose)** : même un doute ou une question est utile.
 
-## Compiler
+Ce dépôt est écrit par un outil de publication : il ne se modifie pas à la main, et une pull request ne peut pas y être fusionnée telle quelle. L'auteur reporte la modification dans la source et en crédite l'auteur.
 
-```bash
-git clone --recurse-submodules https://github.com/ocourses/demo-course
-cd ocots-demo/poly && latexmk -pdf main.tex            # idem td/td1, slides/chapitre1
-```
-
-## Vérifier
-
-```bash
-./conventions/bin/verifier                               # nécessite uv
-./conventions/bin/ocots-lint synchroniser --dry-run      # ce que lundi ouvrira
-```
-
-## Versions
-
-| Sous-module | Version |
-|---|---|
-| `template` | `v1.1.0` |
-| `conventions` | `v2.3.1` (ocots-lint `v0.4.1`) |
+Licences : voir [LICENSE.md](LICENSE.md).

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sequences: a review · Real sequences</title>
+  <link rel="stylesheet" href="../ocots-style/vitepress/ocots-tokens.css">
+  <link rel="stylesheet" href="../site-kit/css/theme-ocots.css">
+  <link rel="stylesheet" href="../site-kit/css/style.css">
+  <link rel="stylesheet" href="../site-kit/css/quiz.css">
+  <link rel="stylesheet" href="activites.css">
+  <script type="module" src="../ocots-style/assets/ocots-activity.js"></script>
+  <script type="module">
+    import { QUESTIONS } from './questions-suites.en.js';
+    import { demarreQuiz } from '../site-kit/js/quiz.js';
+    demarreQuiz(QUESTIONS, '../chap-suites.html');
+  </script>
+</head>
+<body>
+  <header class="entete entete-barre">
+    <div>
+      <p class="fil"><a class="retour" href="../chap-suites.html#activite-quiz-suites">← Back to the course</a><span class="fil-theme">Quiz · Real sequences, the whole chapter</span></p>
+      <h1>Sequences: a review</h1>
+    </div>
+    <div class="entete-actions"><button id="recommencer" class="bouton-lien" type="button">↺ Start again</button></div>
+  </header>
+  <noscript><p class="carte">This page needs JavaScript.</p></noscript>
+  <main class="en-etapes">
+    <ol id="etapes" class="etapes" aria-label="The questions"></ol>
+    <section id="quiz" class="carte quiz" aria-label="The current question"></section>
+  </main>
+</body>
+</html>

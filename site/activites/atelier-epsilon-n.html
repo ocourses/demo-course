@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier ε–N · Suites réelles</title>
+  <link rel="stylesheet" href="../ocots-style/vitepress/ocots-tokens.css">
+  <link rel="stylesheet" href="../site-kit/css/theme-ocots.css">
+  <link rel="stylesheet" href="../site-kit/css/style.css">
+  <link rel="stylesheet" href="activites.css">
+  <script type="module" src="../ocots-style/assets/ocots-activity.js"></script>
+  <script type="module" src="atelier.js"></script>
+</head>
+<body class="page-illustration">
+  <header class="entete entete-barre">
+    <div>
+      <p class="fil"><a class="retour" href="../chap-suites.html#activite-atelier-epsilon-n">← Retour au cours</a><span class="fil-theme">Manipuler · Suites réelles, définition 1.1.1</span></p>
+      <h1>Atelier ε–N</h1>
+    </div>
+    <div class="entete-actions"><button id="defaut" class="bouton-lien" type="button" title="Remettre les réglages de départ">↺ Réinitialiser</button></div>
+  </header>
+  <noscript><p class="carte">Cette page demande JavaScript.</p></noscript>
+  <div class="illustration">
+    <aside class="illustration-texte">
+      <section class="carte carte-onglets">
+        <div class="onglets" role="tablist" data-groupe="atelier" aria-label="Ressources de l’activité">
+          <button type="button" role="tab" data-onglet="essais" id="onglet-essais" aria-controls="panneau-essais">À essayer</button>
+          <button type="button" role="tab" data-onglet="cours" id="onglet-cours" aria-controls="panneau-cours">Ce que dit le cours</button>
+        </div>
+        <div role="tabpanel" data-groupe="atelier" data-panneau="essais" id="panneau-essais" aria-labelledby="onglet-essais">
+          <div id="essais" class="liste-essais"><p id="essai-texte" role="status"></p></div>
+        </div>
+        <div role="tabpanel" data-groupe="atelier" data-panneau="cours" id="panneau-cours" aria-labelledby="onglet-cours" class="rappel" hidden>
+          <p>Une suite réelle $(u_n)$ **converge** vers $\ell \in \mathbb{R}$ si, pour tout $\varepsilon &gt; 0$, il existe $N \in \mathbb{N}$ tel que, pour tout $n \ge N$, $|u_n - \ell| \le \varepsilon$.</p>
+          <p><a href="../chap-suites.html#def:convergence" target="_top">La définition dans le cours</a></p>
+        </div>
+      </section>
+    </aside>
+    <main class="illustration-zone">
+      <section class="carte reglages" aria-label="Réglages">
+        <div id="choix"></div>
+        <div class="champs"><div id="reglage-eps"></div><div id="reglage-l"></div></div>
+        <div class="zone-verdict"><p id="verdict" class="verdict" role="status"></p></div>
+      </section>
+      <section id="vue-termes" class="carte principale">
+        <p class="legende-points"><span><i class="pastille point reste"></i>dans la bande pour de bon</span><span><i class="pastille cercle reste"></i>dans la bande, mais un terme suivant en ressort</span><span><i class="pastille croix"></i>hors de la bande</span></p>
+      </section>
+      <section id="vue-ecarts" class="carte">
+        <p class="legende-points"><span>L’écart $|u_n - \ell|$, en échelle logarithmique</span></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

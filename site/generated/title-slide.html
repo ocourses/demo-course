@@ -1,0 +1,19 @@
+<section id="$idprefix$title-slide"$for(title-slide-attributes/pairs)$ $it.key$="$it.value$"$endfor$ class="quarto-title-block">
+  <h1 class="title">$title$</h1>
+$if(subtitle)$
+  <p class="subtitle">$subtitle$</p>
+$endif$
+<div class="quarto-title-authors">
+$for(by-author)$
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">$if(it.name.literal)$$it.name.literal$$endif$</div>
+</div>
+$endfor$
+</div>
+<div class="ocots-title-logos">
+  <img class="ocots-title-logo" src="generated/logos/n7.png" alt="Toulouse INP — ENSEEIHT">
+</div>
+$if(date)$
+  <p class="date">$date$</p>
+$endif$
+</section>

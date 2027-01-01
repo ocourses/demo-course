@@ -1,0 +1,57 @@
+\chapter*{Notations}%
+\addcontentsline{toc}{chapter}{Notations}%
+\adjustmtc% compense le slot minitoc alloué à cette entrée
+\markboth{Notations}{Notations}%
+
+Les notations ci-dessous sont fixées pour tout le cours : un même objet garde le même nom dans tout le texte.
+
+\medskip
+\newcommand{\notarow}[2]{#1 & #2 \\[0.35em]}
+% Mêmes colonnes dans tous les tableaux : la colonne de gauche a la largeur
+% de la plus longue notation, la description prend le reste de la ligne.
+\newlength{\notagauche}
+\newlength{\notacourante}
+\setlength{\notagauche}{0pt}
+\newcommand{\notamesure}[1]{\settowidth{\notacourante}{$#1$}\ifdim\notacourante>\notagauche\setlength{\notagauche}{\notacourante}\fi}
+\notamesure{\N}
+\notamesure{\R}
+\notamesure{(u_n)_{n \in \N}}
+\notamesure{u_n}
+\notamesure{\abs{x}}
+\notamesure{\ell}
+\notamesure{\varepsilon}
+\notamesure{N,\ N_\varepsilon}
+\notamesure{\sup_n u_n}
+\newcolumntype{N}{@{}>{$}p{\notagauche}<{$}@{\hspace{2em}}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\parindent-\notagauche-2em\relax}@{}}
+% in a group: the tables of the rest of the PDF keep their own layout
+\begingroup
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTleft}{\parindent}\setlength{\LTright}{0pt plus 1fill}
+\setlength{\LTpre}{0.4\baselineskip}\setlength{\LTpost}{0.8\baselineskip}
+
+\paragraph*{Ensembles.}
+\begin{longtable}{N}
+\notarow{\N}{entiers naturels}
+\notarow{\R}{nombres réels}
+\end{longtable}
+
+\paragraph*{Suites.}
+\begin{longtable}{N}
+\notarow{(u_n)_{n \in \N}}{suite réelle indexée par $\N$}
+\notarow{u_n}{terme de rang $n$ de la suite}
+\end{longtable}
+
+\paragraph*{Fonctions.}
+\begin{longtable}{N}
+\notarow{\abs{x}}{valeur absolue de $x$}
+\end{longtable}
+
+\paragraph*{Convergence.}
+\begin{longtable}{N}
+\notarow{\ell}{limite éventuelle de la suite}
+\notarow{\varepsilon}{marge positive arbitraire}
+\notarow{N,\ N_\varepsilon}{rang à partir duquel la suite reste proche de sa limite ; $N_\varepsilon$ souligne sa dépendance en $\varepsilon$}
+\notarow{\sup_n u_n}{borne supérieure des termes de la suite}
+\end{longtable}
+
+\endgroup

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" fill="none" stroke-linecap="round">
+<!-- La suite u(n+1) = sqrt(2 + u(n)), u(0) = 0, n = 0..8 : elle monte vers sa limite, 2
+     (en pointillé). -->
+<path d="M22 152 V8 M22 144.0 H306" stroke="#1b1b1f" stroke-width="1.2"/>
+<path d="M22 30.2 H306" stroke="#1b1b1f" stroke-width="1.5" stroke-dasharray="5 5"/>
+<circle cx="34.0" cy="144.0" r="4.5" fill="#008ff5"/>
+<circle cx="66.5" cy="63.5" r="4.5" fill="#008ff5"/>
+<circle cx="99.0" cy="38.9" r="4.5" fill="#008ff5"/>
+<circle cx="131.5" cy="32.4" r="4.5" fill="#008ff5"/>
+<circle cx="164.0" cy="30.8" r="4.5" fill="#008ff5"/>
+<circle cx="196.5" cy="30.4" r="4.5" fill="#008ff5"/>
+<circle cx="229.0" cy="30.3" r="4.5" fill="#008ff5"/>
+<circle cx="261.5" cy="30.2" r="4.5" fill="#008ff5"/>
+<circle cx="294.0" cy="30.2" r="4.5" fill="#008ff5"/>
+</svg>
