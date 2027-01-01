@@ -2,7 +2,7 @@
 
 Cours de démonstration
 
-**Version 0.1.0** · année 2026-2027
+**Version 0.1.1** · année 2026-2027
 
 - **Le site** : https://ocourses.github.io/demo-course
 - **Les PDF** : [poly.pdf](pdf/poly.pdf), [td-1-enonce.pdf](pdf/td-1-enonce.pdf), [exam-2026-2027-s1-sujet.pdf](pdf/exam-2026-2027-s1-sujet.pdf), [exam-2026-2027-s1-corrige.pdf](pdf/exam-2026-2027-s1-corrige.pdf), [transparents-16x9.pdf](pdf/transparents-16x9.pdf), [transparents-4x3.pdf](pdf/transparents-4x3.pdf)
